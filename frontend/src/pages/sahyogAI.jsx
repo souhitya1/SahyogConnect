@@ -39,8 +39,14 @@ function SahyogAI() {
     const conversations = [
         ...messages
         .filter(msg=> msg.role === "user")
-        .map(msg => msg.text),
-        usermessage
+        .map(msg =>({
+            role: msg.role == "ai"? "assistant" : "user",
+            text: msg.text
+        })),
+       {
+        role: "user",
+        text: usermessage
+       }
     ]
     const res = await api.post("/ai/chat",{
         message: usermessage,

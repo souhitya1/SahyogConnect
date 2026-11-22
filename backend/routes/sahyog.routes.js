@@ -19,7 +19,7 @@ router.post("/chat",async(req,res)=>{
             error: "Only customers can access Sahyog AI"
         })
     }
-    const{message,lat,lng,radius = 5000}= req.body;
+    const{message,lat,lng,conversations = [], radius = 5000}= req.body;
     if (!message || typeof message !== "string" || !message.trim()) {
             return res.status(400).json({
                 error: "Please enter your problem"
@@ -51,13 +51,23 @@ router.post("/chat",async(req,res)=>{
     }
     console.log("1. AI route reached");
     const ai = await getGeminiClient();
+    const conversationhistory = conversations
+    .slice(-10)
+    .map(msg =>{
+        return(`${msg.role}: ${msg.text}`)
+    })
+    .join("\n")
 console.log("2. Calling Gemini");
         const response = await ai.interactions.create({
             model: "gemini-3.5-flash-lite",
             input: `
 You are Sahyog AI, an assistant for a labour booking platform.
 
-Customer problem: ${message.trim()}
+Previous conversation:
+${conversationhistory}
+
+Latest customer message:
+${message.trim()}
 
 Available labour categories:
 ${JSON.stringify(categories)}
@@ -79,6 +89,20 @@ Tasks:
     or "400 or less", return maxBudget: 400 and budgetOperator: "lte".
 12. If no budget is mentioned, return null for both fields.
 13. Extract the numeric budget only. Do not invent a budget.
+Identify the customer's preferred sorting method:
+- Cheapest or lowest hourly rate: "price"
+- Nearest or closest: "distance"
+- Highest rated or best rated: "rating"
+- No sorting preference: null
+Important conversation rules:
+1. Understand the latest message using previous conversation context.
+2. If the customer says "cheapest one", "nearest one",
+   or "show me another", use the previous category.
+3. If the customer specifies a new category, use the new category.
+4. Do not assume a new category when the customer is
+   asking a follow-up question.
+5. Always apply sorting preferences from the latest
+   message or relevant previous context.
 `,
  response_format: {
     type: "text",
@@ -106,9 +130,13 @@ Tasks:
                 ratingOperator: {
                     type: ["string","null"],
                     enum: ["gt","gte",null]
+                },
+                sortBy: {
+                    type: ["string","null"],
+                    enum: ["rating","distance","price",null]
                 }
             },
-            required: ["category", "reply", "minRating", "ratingOperator","maxBudget","budgetOperator"]
+            required: ["category", "reply", "minRating", "ratingOperator","maxBudget","budgetOperator","sortBy"]
         }
  }
         });
@@ -118,6 +146,15 @@ Tasks:
     throw new Error("Gemini returned an empty response");
 }
   const aiResult = JSON.parse(output);
+  const sortBy = ["rating","distance","price"].includes(aiResult.sortBy)?aiResult.sortBy : "rating";
+  let sortcriteria;
+  if(sortBy == "price"){
+    sortcriteria = {hourlyRate: 1, distance: 1}
+  }else if(sortBy == "distance"){
+    sortcriteria = {distance: 1, avgRating : -1}
+  }else{
+    sortcriteria = {avgRating: -1, distance: 1}
+  }
   const minRating= aiResult.minRating;
   const ratingOperator = aiResult.ratingOperator;
   const maxBudget = aiResult.maxBudget;
@@ -216,10 +253,7 @@ console.log("Electrician profiles:", test.map(l => ({
         }
     },
     {
-        $sort:{
-            avgRating : -1,
-            distance: 1
-        }
+        $sort: sortcriteria
     },
     {
         $limit: 10
@@ -239,6 +273,18 @@ console.log("Electrician profiles:", test.map(l => ({
         }
     }
   ]);
+  console.log("Selected category:", selectedcatagory);
+console.log("Total matching labourers:", labourers.length);
+
+console.log(
+    "Matching labourers:",
+    labourers.map(l => ({
+        category: l.category,
+        hourlyRate: l.hourlyRate,
+        isVerified: l.isVerified,
+        distance: l.distance
+    }))
+);
   console.log(
     "Recommended labourers:",
     labourers.map(l => ({
