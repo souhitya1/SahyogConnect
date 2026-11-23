@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 import { useAuth } from "../context/Authcontext";
+
 function Mybooking(){
     const {user} = useAuth();
    const [error,seterror] = useState("");
@@ -10,6 +11,7 @@ function Mybooking(){
    const [reviews,setreviews] = useState([]);
    const [reviewforms,setreviewforms] = useState({});
    const [reviewloading,setreviewloading] = useState({});
+
    const fetchbooking = async()=>{
     if (!user) return;
     try{
@@ -35,6 +37,7 @@ function Mybooking(){
     fetchbooking();
     fetchreviews();
    },[]);
+
     const submitreviews = async(bookingId)=>{
         const form = reviewforms[bookingId];
         if(!form || !form.rating){
@@ -80,65 +83,65 @@ function Mybooking(){
         seterror(err.response?.data?.error || "Failed to cancel booking");
      }
    }
-   const getstatus = (status)=>{
+
+   const getstatusClass = (status)=>{
     switch(status?.toLowerCase()){
         case "pending":
-        return {color: "orange"};
+        return "text-amber-600 font-bold capitalize";
         case "accepted":
-        return {color: "green"};
+        return "text-green-700 font-bold capitalize";
         case "completed":
-        return {color: "blue"};
+        return "text-blue-700 font-bold capitalize";
         case "cancelled":
-        return {color: "red"}
+        return "text-red-700 font-bold capitalize";
         default:
-        return {color: "black"}
+        return "text-slate-900 font-bold capitalize";
     }
    }
+
    if(loading){
     return(
-        <div style={{ maxWidth: 800, margin: "40px auto" }}>
-        <h1>My bookings</h1>
-        <p>Loading booking ...</p>
+        <div className="max-w-3xl mx-auto px-4 py-10">
+        <h1 className="text-2xl font-bold text-slate-900 mb-2">My bookings</h1>
+        <p className="text-slate-600">Loading booking ...</p>
         </div>
     );
    }
    if(error){
     return(
-        <div style={{ maxWidth: 800, margin: "40px auto" }}>
-          <h1>My bookings</h1>
-          <p style={{color: "red"}}>{error}</p>
+        <div className="max-w-3xl mx-auto px-4 py-10">
+          <h1 className="text-2xl font-bold text-slate-900 mb-2">My bookings</h1>
+          <p className="text-red-700">{error}</p>
         </div>
     );
    }
    return(
-    <div  style={{ maxWidth: 800, margin: "40px auto" }}>
-      <h1>My bookings</h1>
+    <div className="max-w-3xl mx-auto px-4 py-10">
+      <h1 className="text-2xl font-bold text-slate-900 mb-6">My bookings</h1>
       {bookings.length == 0 ? (
-        <p>You donot have any bookings</p>
+        <p className="text-slate-600">You donot have any bookings</p>
       ):(
         bookings.map((booking)=>(
-            <div 
+            <div
             key={booking._id}
-            style={{
-              border: "1px solid #ddd",
-              borderRadius: "8px",
-              padding: "20px",
-              marginBottom: "20px",
-            }}
+            className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 mb-5"
             >
-            <h2>{booking. category}</h2>
-            <p>
+            <h2 className="text-lg font-bold text-slate-900 capitalize">{booking. category}</h2>
+            <p className="text-sm text-slate-700 mt-1">
                 <strong>Provider</strong>{" "}
                 {booking.labourId?.userId?.name || "N/A"}
             </p>
-            <p>
-               <strong>Status</strong>
-               <span style={getstatus(booking.status)}>
+            <p className="text-sm text-slate-700 mt-1">
+               <strong>Status</strong>{" "}
+               <span className={getstatusClass(booking.status)}>
                 {booking.status || "pending"}
                </span>
             </p>
             {booking.status.toLowerCase() == "pending" && (
-                <button onClick={()=> cancelbooking(booking._id)}>
+                <button
+                    onClick={()=> cancelbooking(booking._id)}
+                    className="mt-3 text-sm font-semibold text-red-700 border border-red-200 rounded-lg px-4 py-2 hover:bg-red-50 transition-colors"
+                >
                     cancel booking
                 </button>
             )}
@@ -211,7 +214,7 @@ function Mybooking(){
       </button>
     </div>
   )
-)}  
+)}
             </div>
         ))
       )}

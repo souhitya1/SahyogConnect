@@ -11,6 +11,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+
 const labouricon = L.divIcon({
     className: "",
     html: `<div style="
@@ -44,6 +45,7 @@ function MapUpdator({center}){
     },[map,center]);
     return null;
 }
+
 function Home(){
    const [catagory,setcatagory] = useState("electrician")
    const [error,seterror] = useState("");
@@ -115,45 +117,78 @@ function Home(){
         setloading(false);
        }
     }
+
     return(
-    <div style={{ maxWidth: 700, margin: "40px auto" }}>
-            <h1>Find a Laborer Near You</h1>
+    <div className="max-w-5xl mx-auto px-4 py-10">
+            <h1 className="text-2xl font-bold text-slate-900 mb-6">Find a Laborer Near You</h1>
 
-            <form onSubmit={handlesearch}>
-                <select value={catagory} onChange={(e) =>  setcatagory(e.target.value)}>
-                    <option value="electrician">Electrician</option>
-                    <option value="plumber">Plumber</option>
-                    <option value="carpenter">Carpenter</option>
-                    <option value="painter">Painter</option>
-                </select>
-                <br />
-                <label>Longitude: </label>
-                <input value={lng} onChange={(e) => setlng(e.target.value)} />
-                <br />
-                <label>Latitude: </label>
-                <input value={lat} onChange={(e) => setlat(e.target.value)} />
-                <br /><br />
-                <br />
+            <form onSubmit={handlesearch} className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 flex flex-col gap-4 mb-6">
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-slate-700">Category</label>
+                    <select
+                        value={catagory}
+                        onChange={(e) =>  setcatagory(e.target.value)}
+                        className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 max-w-xs"
+                    >
+                        <option value="electrician">Electrician</option>
+                        <option value="plumber">Plumber</option>
+                        <option value="carpenter">Carpenter</option>
+                        <option value="painter">Painter</option>
+                    </select>
+                </div>
 
-                <button type="button" onClick={detectLocation}>Use my real location instead</button>
-                <br />
-                <br />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-semibold text-slate-700">Longitude</label>
+                        <input
+                            value={lng}
+                            onChange={(e) => setlng(e.target.value)}
+                            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                        />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-semibold text-slate-700">Latitude</label>
+                        <input
+                            value={lat}
+                            onChange={(e) => setlat(e.target.value)}
+                            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                        />
+                    </div>
+                </div>
 
-                <button type="submit" disabled={loading}>
-                    {loading ? "Searching..." : "Search"}
-                </button>
+                <div className="flex flex-wrap items-center gap-3 mt-1">
+                    <button
+                        type="button"
+                        onClick={detectLocation}
+                        className="text-sm font-semibold text-blue-600 border border-blue-200 rounded-lg px-4 py-2 hover:bg-blue-50 transition-colors"
+                    >
+                        Use my real location instead
+                    </button>
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-semibold text-sm px-5 py-2 rounded-lg transition-colors"
+                    >
+                        {loading ? "Searching..." : "Search"}
+                    </button>
+                </div>
             </form>
 
-            {error && <p style={{ color: "red" }}>{error}</p>}
+            {error && (
+                <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 mb-4">
+                    {error}
+                </p>
+            )}
             {searched &&(
-                 <p>
-                    Found {results.length} labourer(s) within 10 km.
+                 <p className="text-sm text-slate-600 mb-4">
+                    Found <span className="font-semibold text-slate-900">{results.length}</span> labourer(s) within 10 km.
                     Click on labourer marker to see distance from you
                 </p>
             )}
 
-            <div style={{ marginTop: 24 }}>
-               <h2>Nearby labourers map</h2>
+            <div className="mb-8">
+               <h2 className="text-lg font-bold text-slate-900 mb-3">Nearby labourers map</h2>
                <MapContainer
                center={userposition}
                zoom={14}
@@ -224,7 +259,7 @@ function Home(){
                                     : `${Math.round(labourer.distance)} metres`
                                 : "Unavailable"}
                                     <br />
-                                    <Link to={`/labour/${labourer._id}`}>
+                                    <Link to={`/labour/${labourer._id}`} className="text-blue-600 font-medium">
                                         View Profile
                                     </Link>
                                 </Popup>
@@ -232,33 +267,38 @@ function Home(){
                         )
                     })}
                </MapContainer>
-                <p>
-                    <span style={{ color: "#16a34a" }}>●</span> Your
+                <p className="text-sm text-slate-600 mt-3">
+                    <span className="text-green-600">●</span> Your
                     location{" "}
-                    <span style={{ color: "#2563eb" }}>●</span> Labourer
+                    <span className="text-blue-600">●</span> Labourer
                     location
                 </p>
                </div>
-               <div style={{ marginTop: 24 }}>
+
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {results.map((labourer) => (
                     <div
                         key={labourer._id}
-                        style={{
-                            border: "1px solid #ccc",
-                            borderRadius: 8,
-                            padding: 16,
-                            marginBottom: 12,
-                        }}
+                        className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 flex flex-col gap-1.5"
                     >
-                        <h3>{labourer.category}</h3>
-                        <p>{labourer.bio}</p>
-                        <p>Rate: ₹{labourer.hourlyRate}/hr</p>
-                        <p>
+                        <h3 className="text-base font-bold text-slate-900 capitalize">{labourer.category}</h3>
+                        <p className="text-sm text-slate-600">{labourer.bio}</p>
+                        <p className="text-sm text-slate-700">
+                            Rate: <span className="font-semibold">₹{labourer.hourlyRate}/hr</span>
+                        </p>
+                        <p className="text-sm text-slate-700">
                             Rating: {labourer.avgRating?.toFixed(1) || "No ratings yet"} (
                             {labourer.ratingCount} reviews)
                         </p>
-                        <p>Distance: {(labourer.distance / 1000).toFixed(1)} km</p>
-                        <Link to={`/labour/${labourer._id}`}>View Profile</Link>
+                        <p className="text-sm text-slate-700">
+                            Distance: {(labourer.distance / 1000).toFixed(1)} km
+                        </p>
+                        <Link
+                            to={`/labour/${labourer._id}`}
+                            className="text-sm font-semibold text-blue-600 hover:text-blue-700 mt-1"
+                        >
+                            View Profile →
+                        </Link>
                     </div>
                 ))}
             </div>

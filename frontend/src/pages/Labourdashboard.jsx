@@ -3,6 +3,7 @@ import api from "../api/axios";
 import { useCallback } from "react";
 import { useEffect } from "react";
 import { useAuth } from "../context/Authcontext";
+
 function Labourdashboard(){
     const {user} = useAuth();
     const [loading,setloading] = useState(true);
@@ -74,33 +75,35 @@ function Labourdashboard(){
         setupdatingId("");
     }
     }
-     const getStatusStyle = (status) => {
-    const colors = {
-        pending: "#b45309",
-       accepted: "#15803d",
-       rejected: "#b91c1c",
-       on_the_way: "#2563eb",
-       arrived: "#7c3aed",
-       work_started: "#0891b2",
-      completed: "#1d4ed8",
-       cancelled: "#6b7280"
-    };
 
-    return {
-      color: colors[status?.toLowerCase()] || "#374151",
-      fontWeight: "bold",
-      textTransform: "capitalize",
+    const statusStyles = {
+        pending: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
+        accepted: "bg-green-50 text-green-700 ring-1 ring-green-200",
+        rejected: "bg-red-50 text-red-700 ring-1 ring-red-200",
+        on_the_way: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
+        arrived: "bg-violet-50 text-violet-700 ring-1 ring-violet-200",
+        work_started: "bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200",
+        completed: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
+        cancelled: "bg-slate-100 text-slate-600 ring-1 ring-slate-200"
     };
-  };
+    const getStatusClass = (status) =>
+        `inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold capitalize ${statusStyles[status?.toLowerCase()] || "bg-slate-100 text-slate-700 ring-1 ring-slate-200"}`;
+
   if(loading){
-    return <main style={styles.container}>Loading dashboard...</main>;
+    return (
+      <main className="max-w-5xl mx-auto px-5 py-16 text-center text-slate-500">
+        Loading dashboard...
+      </main>
+    );
   }
 
   if (!user) {
     return (
-      <main style={styles.container}>
-        <h1>Labourer Dashboard</h1>
-        <p>Please log in to continue.</p>
+      <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-10 text-center max-w-md w-full">
+          <h1 className="text-xl font-bold text-slate-900 mb-2">Labourer Dashboard</h1>
+          <p className="text-slate-500">Please log in to continue.</p>
+        </div>
       </main>
     );
   }
@@ -109,14 +112,15 @@ function Labourdashboard(){
   ){
     const isRejected = user.verificationStatus == "rejected"
     return(
-      <main style={styles.container}>
-            <h1>Labourer Dashboard</h1>
-            <p>Welcome, {user.name || "Labourer"}</p>
+      <main className="min-h-screen bg-slate-50">
+        <div className="max-w-3xl mx-auto px-5 py-14">
+            <h1 className="text-2xl font-bold text-slate-900 mb-1">Labourer Dashboard</h1>
+            <p className="text-slate-500 mb-6">Welcome, {user.name || "Labourer"}</p>
 
             {user.verificationStatus === "pending" && (
-                <div style={styles.verificationPending}>
-                    <h3>Verification Pending</h3>
-                    <p>
+                <div className="bg-white border border-amber-200 rounded-2xl shadow-sm p-6 mb-5">
+                    <h3 className="font-bold text-amber-800 mb-1.5">Verification Pending</h3>
+                    <p className="text-amber-700 text-sm leading-relaxed">
                         Your verification is pending admin review.
                         You will be able to manage bookings after approval.
                     </p>
@@ -124,9 +128,9 @@ function Labourdashboard(){
             )}
 
             {isRejected && (
-                <div style={styles.verificationRejected}>
-                    <h3>Verification Rejected</h3>
-                    <p>
+                <div className="bg-white border border-red-200 rounded-2xl shadow-sm p-6 mb-5">
+                    <h3 className="font-bold text-red-800 mb-1.5">Verification Rejected</h3>
+                    <p className="text-red-700 text-sm leading-relaxed">
                         {user.verificationNote ||
                             "Your application was rejected. Please contact support for assistance."}
                     </p>
@@ -134,9 +138,9 @@ function Labourdashboard(){
             )}
 
             {!user.verificationStatus && (
-                <div style={styles.verificationPending}>
-                    <h3>Verification Required</h3>
-                    <p>
+                <div className="bg-white border border-amber-200 rounded-2xl shadow-sm p-6 mb-5">
+                    <h3 className="font-bold text-amber-800 mb-1.5">Verification Required</h3>
+                    <p className="text-amber-700 text-sm leading-relaxed">
                         Please complete your verification application
                         before accessing labourer dashboard features.
                     </p>
@@ -146,11 +150,12 @@ function Labourdashboard(){
             <button
                 onClick={fetchbooking}
                 disabled={loading}
-                style={styles.refreshButton}
+                className="px-5 py-2.5 border border-slate-300 rounded-xl bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
             >
                 Refresh Status
             </button>
-        </main>
+        </div>
+      </main>
     );
 }
   
@@ -167,252 +172,182 @@ function Labourdashboard(){
     b => ["on_the_way", "arrived", "work_started"].includes(b.status)
 ).length;
   return (
-    <main style={styles.container}>
-      <header style={styles.header}>
-        <div>
-          <h1>Labourer Dashboard</h1>
-          <p>Welcome, {user.name || "Labourer"}</p>
-        </div>
+    <main className="min-h-screen bg-slate-50">
+      <div className="max-w-5xl mx-auto px-5 py-10">
+        <header className="flex justify-between items-start flex-wrap gap-4 mb-8">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Labourer Dashboard</h1>
+            <p className="text-slate-500 mt-1">Welcome back, {user.name || "Labourer"}</p>
+          </div>
 
-        <button
-          onClick={fetchbooking}
-          disabled={loading}
-          style={styles.refreshButton}
-        >
-          Refresh
-        </button>
-      </header>
+          <button
+            onClick={fetchbooking}
+            disabled={loading}
+            className="px-4 py-2.5 border border-slate-300 rounded-xl bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+          >
+            ⟳ Refresh
+          </button>
+        </header>
 
-      <section style={styles.stats}>
-        <StatCard title="Pending" count={pending} />
-        <StatCard title="Accepted" count={accepted} />
-         <StatCard title="In Progress" count={inProgress} />
-        <StatCard title="Completed" count={completed} />
-      </section>
+        <section className="grid gap-4 mb-10" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))" }}>
+          <StatCard title="Pending" count={pending} accent="amber" />
+          <StatCard title="Accepted" count={accepted} accent="green" />
+          <StatCard title="In Progress" count={inProgress} accent="blue" />
+          <StatCard title="Completed" count={completed} accent="indigo" />
+        </section>
 
-      {message && <p style={styles.success}>{message}</p>}
-      {error && <p style={styles.error}>{error}</p>}
+        {message && (
+          <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3 mb-5">
+            {message}
+          </p>
+        )}
+        {error && (
+          <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3 mb-5">
+            {error}
+          </p>
+        )}
 
-      <h2>Booking Requests</h2>
+        <h2 className="text-lg font-bold text-slate-900 mb-4">Booking Requests</h2>
 
-      {bookings.length === 0 ? (
-        <div style={styles.empty}>
-          <h3>No bookings yet</h3>
-          <p>Customer booking requests will appear here.</p>
-        </div>
-      ) : (
-        bookings.map((booking) => (
-          <article key={booking._id} style={styles.card}>
-            <div style={styles.cardHeader}>
-              <h3>{booking.category || "Service Booking"}</h3>
+        {bookings.length === 0 ? (
+          <div className="text-center p-12 bg-white border border-dashed border-slate-300 rounded-2xl">
+            <h3 className="font-bold text-slate-800 mb-1.5">No bookings yet</h3>
+            <p className="text-slate-500 text-sm">Customer booking requests will appear here.</p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {bookings.map((booking) => (
+              <article key={booking._id} className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+                <div className="flex justify-between items-center flex-wrap gap-3 mb-4">
+                  <h3 className="text-base font-bold text-slate-900 capitalize">
+                    {booking.category || "Service Booking"}
+                  </h3>
 
-              <span style={getStatusStyle(booking.status)}>
-                {booking.status || "pending"}
-              </span>
-            </div>
+                  <span className={getStatusClass(booking.status)}>
+                    {booking.status || "pending"}
+                  </span>
+                </div>
 
-            <p>
-              <strong>Customer:</strong>{" "}
-              {booking.userId?.name || "N/A"}
-            </p>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-slate-600 mb-1">
+                  <div className="flex gap-1.5">
+                    <dt className="font-semibold text-slate-700">Customer:</dt>
+                    <dd>{booking.userId?.name || "N/A"}</dd>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <dt className="font-semibold text-slate-700">Email:</dt>
+                    <dd>{booking.userId?.email || "N/A"}</dd>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <dt className="font-semibold text-slate-700">Phone:</dt>
+                    <dd>{booking.userId?.phone || "N/A"}</dd>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <dt className="font-semibold text-slate-700">Scheduled:</dt>
+                    <dd>
+                      {booking.scheduledAt
+                        ? new Date(booking.scheduledAt).toLocaleString()
+                        : "Not specified"}
+                    </dd>
+                  </div>
+                </dl>
 
-            <p>
-              <strong>Email:</strong>{" "}
-              {booking.userId?.email || "N/A"}
-            </p>
+                {booking.status === "pending" && (
+                  <div className="flex gap-3 mt-4 pt-4 border-t border-slate-100">
+                    <button
+                      className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold border-0 rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                      disabled={updatingId === booking._id}
+                      onClick={() =>
+                        handlebooking(booking._id, "accept")
+                      }
+                    >
+                      {updatingId === booking._id ? "Updating..." : "Accept"}
+                    </button>
 
-            <p>
-              <strong>Phone:</strong>{" "}
-              {booking.userId?.phone || "N/A"}
-            </p>
+                    <button
+                      className="px-5 py-2.5 bg-white hover:bg-red-50 text-red-600 text-sm font-semibold border border-red-200 rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                      disabled={updatingId === booking._id}
+                      onClick={() =>
+                        handlebooking(booking._id, "reject")
+                      }
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
 
-            <p>
-              <strong>Scheduled:</strong>{" "}
-              {booking.scheduledAt
-                ? new Date(booking.scheduledAt).toLocaleString()
-                : "Not specified"}
-            </p>
+                {booking.status === "accepted" && (
+                  <div className="mt-4 pt-4 border-t border-slate-100">
+                    <button
+                      className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold border-0 rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                      disabled={updatingId === booking._id}
+                      onClick={() =>
+                        handlebooking(booking._id, "on_the_way")
+                      }
+                    >
+                      Start Travelling
+                    </button>
+                  </div>
+                )}
+                {booking.status === "on_the_way" && (
+                  <div className="mt-4 pt-4 border-t border-slate-100">
+                    <button
+                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold border-0 rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                        disabled={updatingId === booking._id}
+                        onClick={() => handlebooking(booking._id, "arrived")}
+                    >
+                        Mark as Arrived
+                    </button>
+                  </div>
+                )}
 
-            {booking.status === "pending" && (
-              <div style={styles.actions}>
-                <button
-                  style={styles.acceptButton}
-                  disabled={updatingId === booking._id}
-                  onClick={() =>
-                    handlebooking(booking._id, "accept")
-                  }
-                >
-                  {updatingId === booking._id ? "Updating..." : "Accept"}
-                </button>
+                {booking.status === "arrived" && (
+                  <div className="mt-4 pt-4 border-t border-slate-100">
+                    <button
+                        className="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold border-0 rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                        disabled={updatingId === booking._id}
+                        onClick={() => handlebooking(booking._id, "work_started")}
+                    >
+                        Start Work
+                    </button>
+                  </div>
+                )}
 
-                <button
-                  style={styles.rejectButton}
-                  disabled={updatingId === booking._id}
-                  onClick={() =>
-                    handlebooking(booking._id, "reject")
-                  }
-                >
-                  Reject
-                </button>
-              </div>
-            )}
-
-            {booking.status === "accepted" && (
-              <button
-                style={styles.completeButton}
-                disabled={updatingId === booking._id}
-                onClick={() =>
-                  handlebooking(booking._id, "on_the_way")
-                }
-              >
-                  Start Travelling
-              </button>
-            )}
-            {booking.status === "on_the_way" && (
-    <button
-        style={styles.completeButton}
-        disabled={updatingId === booking._id}
-        onClick={() => handlebooking(booking._id, "arrived")}
-    >
-        Mark as Arrived
-    </button>
-)}
-
-{booking.status === "arrived" && (
-    <button
-        style={styles.acceptButton}
-        disabled={updatingId === booking._id}
-        onClick={() => handlebooking(booking._id, "work_started")}
-    >
-        Start Work
-    </button>
-)}
-
-{booking.status === "work_started" && (
-    <button
-        style={styles.completeButton}
-        disabled={updatingId === booking._id}
-        onClick={() => handlebooking(booking._id, "complete")}
-    >
-        Complete Work
-    </button>
-)}
-          </article>
-        ))
-      )}
+                {booking.status === "work_started" && (
+                  <div className="mt-4 pt-4 border-t border-slate-100">
+                    <button
+                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold border-0 rounded-xl cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                        disabled={updatingId === booking._id}
+                        onClick={() => handlebooking(booking._id, "complete")}
+                    >
+                        Complete Work
+                    </button>
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
     </main>
   );
 }
 
-function StatCard({ title, count }) {
+function StatCard({ title, count, accent = "slate" }) {
+  const accentStyles = {
+    amber: "bg-amber-50 text-amber-700",
+    green: "bg-green-50 text-green-700",
+    blue: "bg-blue-50 text-blue-700",
+    indigo: "bg-indigo-50 text-indigo-700",
+    slate: "bg-slate-50 text-slate-700",
+  };
   return (
-    <div style={styles.statCard}>
-      <p>{title}</p>
-      <h2>{count}</h2>
+    <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">{title}</p>
+      <div className={`inline-flex items-center justify-center w-fit px-3 py-1 rounded-lg text-2xl font-bold ${accentStyles[accent]}`}>
+        {count}
+      </div>
     </div>
   );
 }
 
-const styles = {
-  container: {
-    maxWidth: "1000px",
-    margin: "40px auto",
-    padding: "0 20px",
-    fontFamily: "Arial, sans-serif",
-    color: "#111827",
-  },
-  header: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: "12px",
-    marginBottom: "24px",
-  },
-  stats: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-    gap: "16px",
-    marginBottom: "30px",
-  },
-  statCard: {
-    background: "#f3f4f6",
-    padding: "16px",
-    borderRadius: "10px",
-  },
-  card: {
-    border: "1px solid #e5e7eb",
-    borderRadius: "12px",
-    padding: "20px",
-    marginBottom: "16px",
-  },
-  cardHeader: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: "10px",
-  },
-  actions: {
-    display: "flex",
-    gap: "10px",
-    marginTop: "18px",
-  },
-  refreshButton: {
-    padding: "10px 16px",
-    border: "1px solid #d1d5db",
-    borderRadius: "8px",
-    background: "white",
-    cursor: "pointer",
-  },
-  acceptButton: {
-    padding: "10px 18px",
-    background: "#15803d",
-    color: "white",
-    border: 0,
-    borderRadius: "8px",
-    cursor: "pointer",
-  },
-  rejectButton: {
-    padding: "10px 18px",
-    background: "#b91c1c",
-    color: "white",
-    border: 0,
-    borderRadius: "8px",
-    cursor: "pointer",
-  },
-  completeButton: {
-    padding: "10px 18px",
-    background: "#1d4ed8",
-    color: "white",
-    border: 0,
-    borderRadius: "8px",
-    cursor: "pointer",
-  },
-  empty: {
-    textAlign: "center",
-    padding: "30px",
-    border: "1px dashed #d1d5db",
-    borderRadius: "12px",
-  },
-  verificationPending: {
-    background: "#fef3c7",
-    color: "#92400e",
-    padding: "20px",
-    borderRadius: "12px",
-    marginTop: "20px",
-    marginBottom: "20px",
-},
-
-verificationRejected: {
-    background: "#fee2e2",
-    color: "#991b1b",
-    padding: "20px",
-    borderRadius: "12px",
-    marginTop: "20px",
-    marginBottom: "20px",
-},
-  success: { color: "#15803d" },
-  error: { color: "#b91c1c" },
-};
 export default Labourdashboard;

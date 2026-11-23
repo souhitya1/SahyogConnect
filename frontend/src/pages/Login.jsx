@@ -2,6 +2,7 @@ import { useState} from "react";
 import { useNavigate,Link } from "react-router-dom";
 import { useAuth } from "../context/Authcontext";
 import api from "../api/axios";
+
 function Login(){
      const navigate = useNavigate();
      const {checkauth} = useAuth()
@@ -38,34 +39,57 @@ function Login(){
         }  
      }
      return(
-        <div style={{ maxWidth: 400, margin: "40px auto" }}>
-          <h2>Login</h2>
-          <br/>
-          <form onSubmit={handlechange}>
-          <input
-          placeholder="Enter password"
-          onChange={handleform}
-          name="password"
-          value={form.password}
-          type="password"
-          />
-          <br/>
-          <input
-          placeholder="Enter email"
-          onChange={handleform}
-          name="email"
-          value={form.email}
-          type="text"
-          />
-           <br />
-                <button type="submit" disabled={loading}>
+        <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
+          <div className="bg-white rounded-2xl shadow-lg p-9 max-w-sm w-full">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">Login</h2>
+
+            <form onSubmit={handlechange} className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-slate-700">Email</label>
+                    <input
+                        placeholder="Enter email"
+                        onChange={handleform}
+                        name="email"
+                        value={form.email}
+                        type="text"
+                        className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-slate-700">Password</label>
+                    <input
+                        placeholder="Enter password"
+                        onChange={handleform}
+                        name="password"
+                        value={form.password}
+                        type="password"
+                        className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                    />
+                </div>
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-semibold text-sm py-3 rounded-xl transition-colors mt-1"
+                >
                     {loading ? "Logging in..." : "Login"}
                 </button>
-          </form>
-           {error && <p style={{ color: "red" }}>{error}</p>}
-            <p>
-                Don't have an account? <Link to="/signup">Sign Up</Link>
+            </form>
+
+            {error && (
+                <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 mt-4">
+                    {error}
+                </p>
+            )}
+
+            <p className="text-sm text-slate-600 mt-5 text-center">
+                Don't have an account?{" "}
+                <Link to="/signup" className="text-blue-600 font-semibold hover:text-blue-700">
+                    Sign Up
+                </Link>
             </p>
+          </div>
         </div>
      )
 }

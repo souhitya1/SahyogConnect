@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate,Link } from "react-router-dom";
 import { useAuth } from "../context/Authcontext";
 import api from "../api/axios";
+
 function Signup(){
     const navigate = useNavigate();
     const {checkauth} = useAuth();
@@ -38,58 +39,99 @@ function Signup(){
         }
     }
     return(
-        <div style={{ maxWidth: 400, margin: "40px auto" }}>
-        <h2>Signup</h2>
-        <form onSubmit={handleform}>
-           <input
-           placeholder="Enter your name"
-        name="name"
-        type="text"
-        onChange={handlechange}
-        value={form.name}
-        required
-           />
-           <br/>
-           <input
-           placeholder="Enter your email"
-        name="email"
-        type="text"
-        onChange={handlechange}
-        value={form.email}
-        required
-           />
-           <br/>
-            <input
-           placeholder="Enter your password"
-        name="password"
-        type="password"
-        onChange={handlechange}
-        value={form.password}
-        required
-           />
-           <br/>
-            <input
-           placeholder="Enter your number"
-        name="phone"
-        type="Number"
-        onChange={handlechange}
-        value={form.phone}
-        required
-           />
-           <br/>
-           <select id="role" onChange={handlechange} value={form.role} name="role">
-            <option value="user">Customer</option>
-          <option value="laborer">Laborer</option>
-           </select>
-           <br/>
-            <button type="submit" disabled={loading}>
-          {loading ? "Signing up..." : "Sign Up"}
-        </button>
-      </form>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <p>
-        Already have an account? <Link to="/login">Login</Link>
-      </p>
+        <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
+          <div className="bg-white rounded-2xl shadow-lg p-9 max-w-sm w-full">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">Signup</h2>
+
+            <form onSubmit={handleform} className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-slate-700">Name</label>
+                    <input
+                        placeholder="Enter your name"
+                        name="name"
+                        type="text"
+                        onChange={handlechange}
+                        value={form.name}
+                        required
+                        className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-slate-700">Email</label>
+                    <input
+                        placeholder="Enter your email"
+                        name="email"
+                        type="text"
+                        onChange={handlechange}
+                        value={form.email}
+                        required
+                        className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-slate-700">Password</label>
+                    <input
+                        placeholder="Enter your password"
+                        name="password"
+                        type="password"
+                        onChange={handlechange}
+                        value={form.password}
+                        required
+                        className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-slate-700">Phone number</label>
+                    <input
+                        placeholder="Enter your number"
+                        name="phone"
+                        type="Number"
+                        onChange={handlechange}
+                        value={form.phone}
+                        required
+                        className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                    />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                    <label className="text-sm font-semibold text-slate-700">I am a</label>
+                    <select
+                        id="role"
+                        onChange={handlechange}
+                        value={form.role}
+                        name="role"
+                        className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+                    >
+                        <option value="user">Customer</option>
+                        <option value="laborer">Laborer</option>
+                    </select>
+                </div>
+
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-semibold text-sm py-3 rounded-xl transition-colors mt-1"
+                >
+                    {loading ? "Signing up..." : "Sign Up"}
+                </button>
+            </form>
+
+            {error && (
+                <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 mt-4">
+                    {error}
+                </p>
+            )}
+
+            <p className="text-sm text-slate-600 mt-5 text-center">
+                Already have an account?{" "}
+                <Link to="/login" className="text-blue-600 font-semibold hover:text-blue-700">
+                    Login
+                </Link>
+            </p>
+          </div>
         </div>
     );
 }

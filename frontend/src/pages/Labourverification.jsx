@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/Authcontext";
 import api from "../api/axios";
+
 function Labourverification(){
     const {user} = useAuth();
     const [form,setform] = useState({
@@ -55,47 +56,60 @@ function Labourverification(){
         }
     }
     if(!user){
-        return <p>Please log in first</p>
+        return (
+            <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
+                <p className="text-slate-600">Please log in first</p>
+            </div>
+        );
     }
     if(user.role != "laborer"){
-        return <p>You have to be a labour first</p>
+        return (
+            <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
+                <p className="text-slate-600">You have to be a labour first</p>
+            </div>
+        );
     }
     if(user.verificationStatus == "approved" && user.isVerified == true){
         return(
-            <div>
-                <h2>Verification complete</h2>
-                <p>Your verification is approved</p>
+            <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
+                <div className="bg-white rounded-2xl shadow-lg p-10 text-center max-w-md w-full">
+                    <h2 className="text-xl font-bold text-slate-900 mb-2">Verification complete</h2>
+                    <p className="text-slate-600">Your verification is approved</p>
+                </div>
             </div>
         )
     }
     if(user.verificationStatus == "pending"){
         return(
-            <div>
-                <h2>Verification pending</h2>
-                <p>Your verification application has been submitted.
+            <div className="min-h-screen bg-slate-100 flex items-center justify-center px-4">
+                <div className="bg-white rounded-2xl shadow-lg p-10 text-center max-w-md w-full">
+                    <h2 className="text-xl font-bold text-slate-900 mb-2">Verification pending</h2>
+                    <p className="text-slate-600">Your verification application has been submitted.
                       Please wait until the admin approves it.</p>
+                </div>
             </div>
         )
     }
     return(
-      <main style={styles.container}>
-            <h1>Labourer Verification</h1>
+      <main className="max-w-xl mx-auto my-10 px-4">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-7">
+            <h1 className="text-2xl font-bold text-slate-900 mb-2">Labourer Verification</h1>
 
-            <p>
+            <p className="text-sm text-slate-500 mb-5">
                 Complete this form to submit your verification
                 application to the SahyogConnect admin.
             </p>
 
             {message && (
-                <p style={{ color: "green" }}>{message}</p>
+                <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2.5 mb-4">{message}</p>
             )}
 
             {error && (
-                <p style={{ color: "red" }}>{error}</p>
+                <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 mb-4">{error}</p>
             )}
 
-            <form onSubmit={handlesubmit}>
-                <label htmlFor="address">
+            <form onSubmit={handlesubmit} className="flex flex-col">
+                <label htmlFor="address" className="text-sm font-semibold text-slate-700 mb-2">
                     Residential address
                 </label>
 
@@ -107,10 +121,10 @@ function Labourverification(){
                     required
                     maxLength={300}
                     placeholder="Enter your residential address"
-                    style={styles.input}
+                    className="block w-full box-border border border-slate-300 rounded-xl px-3 py-3 mb-4.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
                 />
 
-                <label htmlFor="experience">
+                <label htmlFor="experience" className="text-sm font-semibold text-slate-700 mb-2">
                     Years of work experience
                 </label>
 
@@ -124,10 +138,10 @@ function Labourverification(){
                     value={form.experience}
                     onChange={handlechange}
                     required
-                    style={styles.input}
+                    className="block w-full box-border border border-slate-300 rounded-xl px-3 py-3 mb-4.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
                 />
 
-                <label htmlFor="idType">
+                <label htmlFor="idType" className="text-sm font-semibold text-slate-700 mb-2">
                     Identity document type
                 </label>
 
@@ -137,7 +151,7 @@ function Labourverification(){
                     value={form.idType}
                     onChange={handlechange}
                     required
-                    style={styles.input}
+                    className="block w-full box-border border border-slate-300 rounded-xl px-3 py-3 mb-4.5 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
                 >
                     <option value="">
                         Select document type
@@ -151,8 +165,8 @@ function Labourverification(){
                 </select>
             {
                 form.idType &&(
-                    <div>
-                        <label>
+                    <div className="flex flex-col mb-4.5">
+                        <label className="text-sm font-semibold text-slate-700 mb-2">
                             {form.idType == "Aadhaar"
                             ? " Last 4 digits"
                             : "Voter ID number"
@@ -170,6 +184,7 @@ function Labourverification(){
                          }
                           maxLength={form.idType === "Aadhaar" ? 4 : 10}
                           required
+                          className="block w-full box-border border border-slate-300 rounded-xl px-3 py-3 text-sm text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
                         />
                     </div>
                 )
@@ -177,42 +192,15 @@ function Labourverification(){
                 <button
                     type="submit"
                     disabled={loading}
-                    style={styles.button}
+                    className="px-4.5 py-3 bg-green-700 hover:bg-green-800 disabled:bg-green-300 disabled:cursor-not-allowed text-white border-0 rounded-xl cursor-pointer font-semibold text-sm transition-colors"
                 >
                     {loading
                         ? "Submitting..."
                         : "Submit for Verification"}
                 </button>
             </form>
-            </main>
-            )
-            }
-            const styles = {
-    container: {
-        maxWidth: "550px",
-        margin: "40px auto",
-        padding: "24px",
-        fontFamily: "Arial, sans-serif",
-        border: "1px solid #e5e7eb",
-        borderRadius: "12px"
-    },
-    input: {
-        display: "block",
-        width: "100%",
-        boxSizing: "border-box",
-        padding: "12px",
-        marginTop: "8px",
-        marginBottom: "18px",
-        border: "1px solid #d1d5db",
-        borderRadius: "8px"
-    },
-    button: {
-        padding: "12px 18px",
-        background: "#15803d",
-        color: "white",
-        border: "none",
-        borderRadius: "8px",
-        cursor: "pointer"
-    }
-};
+        </div>
+        </main>
+    )
+}
 export default Labourverification;
