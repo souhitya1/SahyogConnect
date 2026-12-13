@@ -2,16 +2,24 @@ const express = require("express");
 const router = express.Router();
 const passport = require("passport");
 const User = require("../models/user")
+const {signupschema} = require("../validations/auth.validation");
+const validate = require("../middleware/validate")
 
-
-router.post("/signup",async(req,res)=>{
+router.post("/signup",validate(signupschema),async(req,res)=>{
     try{
         let { name, email, password, role, phone } = req.body;
         let newUser = new User({ name, email , role, phone});
         let registeruser = await User.register(newUser, password);
         req.logIn(registeruser, (err) => {
          if (err) return res.status(500).json({ error: "Login after signup failed" });
-         res.status(201).json({ message: "Successfully signed up", user: registeruser });
+         req.session.save((err)=>{
+          if(err){
+             return res.status(500).json({
+                error: "Session saving failed"
+            });
+          }
+         })
+         res.status(201).json({ message: "Successfully signed up", user: {_id: registeruser._id, name: registeruser.name, phone: registeruser.phone, email: registeruser.email, role: registeruser.role} });
         })
     }catch(err){
       res.status(400).json({ error: err.message });
