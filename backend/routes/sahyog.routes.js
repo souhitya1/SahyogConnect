@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const Conversation = require("../models/conversation")
 
 const Labour = require("../models/labour");
 const User = require("../models/user");
@@ -19,7 +20,7 @@ router.post("/chat",async(req,res)=>{
             error: "Only customers can access Sahyog AI"
         })
     }
-    const{message,lat,lng,conversations = [], radius = 5000}= req.body;
+    const{message,lat,lng,conversationId, radius = 5000}= req.body;
     if (!message || typeof message !== "string" || !message.trim()) {
             return res.status(400).json({
                 error: "Please enter your problem"
@@ -41,22 +42,51 @@ router.post("/chat",async(req,res)=>{
                 error: "Valid location and radius (maximum 10 km) are required"
             });
         }
+        let conversation;
+        if(conversationId){
+            conversation = await Conversation.findOne({
+               _id: conversationId,
+               userId: req.user._id
+            })
+             if (!conversation) {
+                return res.status(404).json({
+                    error: "Conversation not found"
+                });
+            }
+            }else{
+                conversation = new Conversation({
+                    userId: req.user._id,
+                    title: message.trim().slice(0,50)
+                })
+            }
+            const conversationhistory = conversation.messages
+            .slice(-10)
+            .map(msg => `${msg.role}: ${msg.text}`)
+            .join("\n");
     const categories = await Labour.distinct("category");
     if(categories.length == 0){
+        const reply= "Currently, no labour categories are available.";
+       conversation.messages.push(
+        {
+                    role: "user",
+                    text: message.trim()
+                },
+                {
+                    role: "ai",
+                    text: reply,
+                    category: null
+                }
+       );
+       await conversation.save();
         return res.json({
-                reply: "Currently, no labour categories are available.",
+                conversationId: conversation._id,
+                reply,
                 category: null,
                 labourers: []
             });
     }
-    console.log("1. AI route reached");
+    console.log("AI route reached");
     const ai = await getGeminiClient();
-    const conversationhistory = conversations
-    .slice(-10)
-    .map(msg =>{
-        return(`${msg.role}: ${msg.text}`)
-    })
-    .join("\n")
 console.log("2. Calling Gemini");
         const response = await ai.interactions.create({
             model: "gemini-3.5-flash-lite",
@@ -184,13 +214,8 @@ if (maxBudget !== null) {
     category =>
         category.toLowerCase() === String(aiResult.category || "").toLowerCase()
   );
-  if (!selectedcatagory) {
-    return res.json({
-        reply: aiResult.reply,
-        category: null,
-        labourers: []
-    });
-}
+let labourers = [];
+if(selectedcatagory){
 const labourquery = {
     category: {
         $regex: `^${escapeRegex(selectedcatagory)}$`,
@@ -221,7 +246,7 @@ console.log("Electrician profiles:", test.map(l => ({
     availability: l.availability,
     coordinates: l.location.coordinates
 })));
-  const labourers = await Labour.aggregate([
+   labourers = await Labour.aggregate([
     {
         $geoNear: {
             near: {
@@ -273,6 +298,7 @@ console.log("Electrician profiles:", test.map(l => ({
         }
     }
   ]);
+}
   console.log("Selected category:", selectedcatagory);
 console.log("Total matching labourers:", labourers.length);
 
@@ -294,17 +320,28 @@ console.log(
         distance: l.distance
     }))
 );
-  return res.json({
-    reply: aiResult.reply,
-    category: selectedcatagory,
-    labourers
-  })
- }catch (error) {
-        console.error("Sahyog AI error:", error);
+    conversation.messages.push({
+        role: "user",
+        text: message.trim()
+    })
+    conversation.messages.push({
+        role: "ai",
+        text: aiResult.reply,
+        category: selectedcatagory || null
+    })
+    await conversation.save();
+     return res.json({
+            conversationId: conversation._id,
+            reply: aiResult.reply,
+            category: selectedcatagory || null,
+            labourers
+        });
+}catch(error){
+    console.error("Sahyog AI error:", error);
 
         return res.status(500).json({
             error: "Something went wrong with Sahyog AI"
         });
-    }
+}
 });
 module.exports= router;

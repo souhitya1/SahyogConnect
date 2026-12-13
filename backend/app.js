@@ -46,6 +46,7 @@ app.use("/sahyog/bookings",require("./routes/booking.routes"));
 app.use("/sahyog/reviews",require("./routes/review.routes"));
 app.use("/sahyog/verification",require("./routes/verification.routes"));
 app.use("/sahyog/ai",require("./routes/sahyog.routes"))
+app.use("/sahyog/conversations", require("./routes/conversation.routes"));
 app.get("/",(req,res)=>{
     res.json({message: "API running"});
 })
