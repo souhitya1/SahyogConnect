@@ -29,4 +29,23 @@ const signupschema = joi.object({
         .valid("user", "laborer")
         .required()
 })
-module.exports = {signupschema}
+const loginschema = joi.object({
+    email: joi.string()
+         .trim()
+         .email()
+         .lowercase()
+         .required()
+         .messages({
+            "string.email": "Enter a valid email address",
+            "any.required": "Email is required"
+         }),
+    password: joi.string()
+             .min(1)
+             .max(128)
+             .required()
+             .messages({
+                "any.required": "Password is required",
+            "string.empty": "Password is required"
+             })  
+});
+module.exports = {signupschema, loginschema}

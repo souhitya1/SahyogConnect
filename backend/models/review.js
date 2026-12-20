@@ -4,7 +4,8 @@ const reviewschema = new mongoose.Schema({
     bookingId:{
         type: mongoose.Schema.Types.ObjectId,
         ref: "Booking",
-        required: true
+        required: true,
+        unique: true
     },
     userId:{
         type: mongoose.Schema.Types.ObjectId,
@@ -27,7 +28,10 @@ const reviewschema = new mongoose.Schema({
         }
     },
     comment:{
-        type: String
+        type: String,
+        trim: true,
+        maxlength : 1000,
+        default: ""
     }
 },{ timestamps: true })
 

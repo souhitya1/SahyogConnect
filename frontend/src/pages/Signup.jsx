@@ -23,8 +23,9 @@ function Signup(){
         seterror("");
         setloading(true);
         try{
-           await api.post("/auth/signup",form);
-           const newuser = checkauth();
+           const response =await api.post("/auth/signup",form);
+           const newuser = response.data.user;
+           await checkauth();
         if(newuser?.role == "laborer"){
             navigate("/labour")
         }else if(newuser?.role == "user"){
@@ -33,7 +34,12 @@ function Signup(){
          seterror("Could not retrieve user details");
         }
         }catch(err){
-        seterror(err.response?.data?.error || "Signup failed");
+         const response = err.response?.data;
+         if(response?.errors){
+            seterror(response.errors.join(", "))
+         }else{
+            seterror(response?.errors || "Signup failed")
+         }
         }finally{
             setloading(false);
         }
@@ -120,10 +126,10 @@ function Signup(){
             </form>
 
             {error && (
-                <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 mt-4">
-                    {error}
-                </p>
-            )}
+    <div className="mt-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-600">
+        {error}
+    </div>
+)}
 
             <p className="text-sm text-slate-600 mt-5 text-center">
                 Already have an account?{" "}

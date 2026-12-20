@@ -3,8 +3,10 @@ const router = express.Router();
 const User = require("../models/user");
 const requireAdmin = require("../middleware/requireAdmin")
 const Labour = require("../models/labour")
+const validate = require("../middleware/validate");
+const {verificationschema, reviewschema} = require("../validations/verification.validation")
 
-router.post("/submit",async(req,res)=>{
+router.post("/submit",validate(verificationschema),async(req,res)=>{
 try{
   console.log("Verification request body:", req.body);
 console.log("Selected ID type:", req.body.idType);
@@ -97,7 +99,7 @@ router.get("/pending",requireAdmin,async(req,res)=>{
     });
   }
 })
-router.patch("/:id/review",requireAdmin,async(req,res)=>{
+router.patch("/:id/review",validate(reviewschema),requireAdmin,async(req,res)=>{
   try{
     console.log("PATCH review requested by:", req.user.email);
         console.log("Admin status:", req.user.isAdmin);

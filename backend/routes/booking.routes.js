@@ -4,8 +4,10 @@ const Booking = require("../models/booking");
 const Labour = require("../models/labour");
 const mongoose = require("mongoose");
 const requireverifiedLabourer = require("../middleware/requireverifiedLabourer")
+const {createbookingschema,progressschema} = require("../validations/booking.validation");
+const validate = require("../middleware/validate")
 
-router.post("/",async (req,res)=>{
+router.post("/",validate(createbookingschema),async (req,res)=>{
     try{
     if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"});
         const{ labourId,scheduledAt,category} = req.body;
@@ -56,7 +58,7 @@ router.get("/labourer/my",requireverifiedLabourer,async(req,res)=>{
     return res.status(500).json({ error: err.message });
   }
 });
-router.patch("/:id/progress",requireverifiedLabourer,async(req,res)=>{
+router.patch("/:id/progress",requireverifiedLabourer,validate(progressschema),async(req,res)=>{
  try{
      if (!mongoose.isValidObjectId(req.params.id)){
             return res.status(400).json({ error: "Invalid booking ID" });
@@ -111,14 +113,31 @@ router.patch("/:id/progress",requireverifiedLabourer,async(req,res)=>{
 })
 router.get("/user/:userId",async(req,res)=>{
     try{
+         if (!req.isAuthenticated()) {
+            return res.status(401).json({ error: "Not logged in" });
+        }
+        if(req.user._id.toString() != req.params.userId){
+            return res.status(403).json({error: "Access denied"})
+        }
         const userbooking = await Booking.find({userId: req.params.userId}).populate("labourId");
         res.json(userbooking);
     }catch(err){
         return res.status(400).json({error: err.message});
     }
 })
-router.get("/labour/:labourId",async(req,res)=>{
+router.get("/labour/:labourId",requireverifiedLabourer,async(req,res)=>{
     try{
+        const labour = await Labour.findOne({
+            userId: req.user._id
+        })
+        if(!labour){
+            return res.status(404).json({
+                error: "Labour profile not found"
+            })
+        }
+        if(labour._id.toString() != req.params.labourId){
+            return res.status(403).json({error: "Acess denied"})
+        }
         const labourbooking = await Booking.find({labourId: req.params.labourId}).populate("userId","name email phone");
         res.json(labourbooking);
     }catch(err){
@@ -171,7 +190,8 @@ router.patch("/:id/cancel",async(req,res)=>{
     
     const booking = await Booking.findOneAndUpdate({
         _id : req.params.id,
-        userId: req.user._id
+        userId: req.user._id,
+        status: {$in: ["pending", "accepted"]}
     },{
         $set: { status: "cancelled" },
       },

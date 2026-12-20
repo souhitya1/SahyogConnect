@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const passport = require("passport");
 const User = require("../models/user")
-const {signupschema} = require("../validations/auth.validation");
+const {signupschema,loginschema} = require("../validations/auth.validation");
 const validate = require("../middleware/validate")
 
 router.post("/signup",validate(signupschema),async(req,res)=>{
@@ -27,7 +27,7 @@ router.post("/signup",validate(signupschema),async(req,res)=>{
 });
 
 
-router.post("/login",(req,res,next)=>{
+router.post("/login",validate(loginschema),(req,res,next)=>{
     passport.authenticate("local",(err,user,info)=>{
     if (err) return res.status(500).json({ error: "Something went wrong" });
     if (!user) return res.status(401).json({ error: info?.message || "Invalid credentials" });

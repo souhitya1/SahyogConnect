@@ -4,6 +4,10 @@ const Labour = require("../models/labour");
 const requireVerifiedLaborer  = require("../middleware/requireverifiedLabourer");
 const upload = require("../middleware/upload");
 const cloudinary = require("../config/cloudinary");
+const validate = require("../middleware/validate");
+const {labourschema} = require("../validations/labour.validation");
+const {searchschema} = require("../validations/search.validation");
+const {objectIdSchema} = require("../validations/id.validation")
 
 const uploadToCloudinary = async (fileBuffer, mimetype) => {
     try {
@@ -27,7 +31,7 @@ const uploadToCloudinary = async (fileBuffer, mimetype) => {
     }
 };
 
-router.post("/",requireVerifiedLaborer , upload.single("photo"),async (req,res)=>{
+router.post("/",requireVerifiedLaborer , upload.single("photo"),validate(labourschema),async (req,res)=>{
     let uploadedImage = null;
         console.log("A: Route handler entered");
     try{
@@ -114,7 +118,7 @@ router.post("/",requireVerifiedLaborer , upload.single("photo"),async (req,res)=
         return res.status(400).json({error: err.message});
     }
 })
-router.get("/search", async (req, res) => {
+router.get("/search",validate(searchschema,"query"), async (req, res) => {
     try {
         const lng = Number(req.query.lng);
         const lat = Number(req.query.lat);
@@ -177,9 +181,14 @@ router.get("/search", async (req, res) => {
         res.status(500).json({ error: err.message });
     }
 });
-router.get("/:id",async(req,res)=>{
+router.get("/:id",validate(objectIdSchema),async(req,res)=>{
     try{
  const findlabour = await Labour.findById(req.params.id).populate("userId","name email");
+ if(!findlabour){
+    return res.status(404).json({
+        error: "Labour profile not found"
+    })
+ }
  res.json(findlabour)
     }catch(err){
         return res.status(400).json({error: err.message});
