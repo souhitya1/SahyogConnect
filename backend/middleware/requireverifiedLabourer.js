@@ -5,7 +5,7 @@ module.exports = function requireverifiedLabourer(req,res,next){
         })
     }
     if(req.user.role != "laborer"){
-        return res.status(401).json({
+        return res.status(403).json({
             error: "You are not a labourer"
         })
     }
@@ -13,7 +13,7 @@ module.exports = function requireverifiedLabourer(req,res,next){
         req.user.isVerified != true ||
         req.user.verificationStatus != "approved"
     ){
-        return res.status(401).json({
+        return res.status(403).json({
             error: "Your account is awaiting verification",
             verificationStatus: req.user.verificationStatus
         })

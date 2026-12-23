@@ -6,15 +6,52 @@ require("dotenv").config({
 if (!process.env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is missing from .env");
 }
-console.log("Admin email loaded:", !!process.env.ADMIN_EMAIL);
-console.log("Admin password loaded:", !!process.env.ADMIN_PASSWORD);
+if (!process.env.MONGO_URL) {
+    throw new Error("MONGO_URL is missing from .env");
+}
+const rateLimit = require("express-rate-limit");
 const express = require('express');
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, 
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many login attempts. Please try again after 15 minutes."
+    }
+});
+const adminLoginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many admin login attempts. Try again after 15 minutes."
+    }
+});
+const signupLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many signup attempts. Please try again later."
+    }
+});
 const mongoose = require('mongoose');
 const cors = require('cors');
 const passport = require("passport");
 const ejsMate = require("ejs-mate");
 const session = require('express-session');
+const helmet = require("helmet");
 const app = express();
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+app.use(helmet());
 const flash = require("connect-flash")
 const LocalStrategy = require('passport-local').Strategy;
 const User = require("./models/user")
@@ -49,9 +86,6 @@ passport.deserializeUser(User.deserializeUser());
 
 async function startServer() {
     try {
-        if (!process.env.MONGO_URL) {
-            throw new Error("MONGO_URL is missing from .env");
-        }
 
         await mongoose.connect(process.env.MONGO_URL);
 
@@ -66,7 +100,9 @@ async function startServer() {
         process.exit(1);
     }
 }
-
+app.use("/sahyog/auth/login",loginLimiter);
+app.use("/sahyog/auth/admin-login",adminLoginLimiter);
+app.use("/sahyog/auth/signup",signupLimiter)
 app.use('/sahyog/auth', require('./routes/auth.routes'));
 app.use('/sahyog/labour', require('./routes/labour.routes'));
 app.use("/sahyog/bookings",require("./routes/booking.routes"));

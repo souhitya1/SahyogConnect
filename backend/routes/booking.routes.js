@@ -5,12 +5,27 @@ const Labour = require("../models/labour");
 const mongoose = require("mongoose");
 const requireverifiedLabourer = require("../middleware/requireverifiedLabourer")
 const {createbookingschema,progressschema} = require("../validations/booking.validation");
-const validate = require("../middleware/validate")
+const validate = require("../middleware/validate");
+const authorizedRoles = require("../middleware/authorizedRoles");
 
-router.post("/",validate(createbookingschema),async (req,res)=>{
+router.post("/",authorizedRoles("user"),validate(createbookingschema),async (req,res)=>{
     try{
     if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"});
         const{ labourId,scheduledAt,category} = req.body;
+        const labour = await Labour.findOne({
+            _id: labourId,
+            isVerified: true
+        });
+        if(!labour){
+            return res.status(404).json({
+                error: "Verified labourers not found"
+            })
+        }
+        if(labour.category != category){
+            return res.status(400).json({
+                error: "Labour category not found"
+            })
+        }
         const newbooking = await Booking.create({
             userId: req.user._id,
             labourId,
@@ -28,7 +43,8 @@ router.get("/my",async(req,res)=>{
    const bookings = await Booking.find({
     userId: req.user._id,
    }).populate({ 
-    path: "labourId", 
+    path: "labourId",
+    select: "category skills bio photoUrl hourlyRate avgRating ratingCount location",
     populate: { path: "userId", select: "name email phone", }, 
 }).sort({ scheduledAt: 1 });
 return res.json(bookings);

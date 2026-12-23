@@ -1,197 +1,290 @@
 const express = require("express");
 const router = express.Router();
+
 const Labour = require("../models/labour");
-const requireVerifiedLaborer  = require("../middleware/requireverifiedLabourer");
+const requireVerifiedLaborer = require("../middleware/requireverifiedLabourer");
 const upload = require("../middleware/upload");
 const cloudinary = require("../config/cloudinary");
 const validate = require("../middleware/validate");
-const {labourschema} = require("../validations/labour.validation");
-const {searchschema} = require("../validations/search.validation");
-const {objectIdSchema} = require("../validations/id.validation")
+
+const { labourschema } = require("../validations/labour.validation");
+const { searchschema } = require("../validations/search.validation");
+const { objectIdSchema } = require("../validations/id.validation");
 
 const uploadToCloudinary = async (fileBuffer, mimetype) => {
-    try {
-        const base64Image = fileBuffer.toString("base64");
+    const base64Image = fileBuffer.toString("base64");
 
-        const result = await cloudinary.uploader.upload(
-            `data:${mimetype};base64,${base64Image}`,
-            {
-                folder: "sahyogconnect/labourers",
-                resource_type: "image"
-            }
-        );
-
-        console.log("Cloudinary upload successful:", result.public_id);
-
-        return result;
-
-    } catch (error) {
-        console.error("Cloudinary upload failed:", error);
-        throw error;
-    }
+    return await cloudinary.uploader.upload(
+        `data:${mimetype};base64,${base64Image}`,
+        {
+            folder: "sahyogconnect/labourers",
+            resource_type: "image"
+        }
+    );
 };
 
-router.post("/",requireVerifiedLaborer , upload.single("photo"),validate(labourschema),async (req,res)=>{
-    let uploadedImage = null;
-        console.log("A: Route handler entered");
-    try{
-    
-        if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"});
-                console.log("B: Authentication checked");
 
-        const {category, skills, bio, hourlyRate, lng, lat } = req.body;
-        if (!category || !category.trim()) {
-    return res.status(400).json({
-        error: "Please select a labour category"
-    });
-}
-        const latitude = Number(lat);
-        const longitude = Number(lng);
-        const rate = Number(hourlyRate);
-         if (
-            !Number.isFinite(longitude) ||
-            !Number.isFinite(latitude) ||
-            longitude < -180 || longitude > 180 ||
-            latitude < -90 || latitude > 90
-        ) {
-            return res.status(400).json({
-                error: "Valid longitude and latitude are required"
-            });
-        }
-        if(!Number.isFinite(rate) || rate <= 0){
-            return res.status(400).json({
-                error: "Please select valid hourly rate"
-            })
-        }
+router.post(
+    "/",
+    requireVerifiedLaborer,
+    upload.single("photo"),
+    validate(labourschema),
+    async (req, res) => {
+        let uploadedImage = null;
+        let databaseUpdated = false;
 
-        const existinglabour = await Labour.findOne({
-            userId: req.user._id
-        })
-              console.log("C: Existing profile query completed");
+        try {
+            const {
+                category,
+                skills,
+                bio,
+                hourlyRate,
+                lng,
+                lat
+            } = req.body;
 
-        if(req.file){
-            console.log("D: Image received");
-            console.log("E: Uploading to Cloudinary...");
-            uploadedImage = await  uploadToCloudinary(req.file.buffer, req.file.mimetype);
-            console.log("F: uploaded to cloudinary")
-        }
+            const latitude = Number(lat);
+            const longitude = Number(lng);
+            const rate = Number(hourlyRate);
 
-        const updatedata = {
-            category : category.trim().toLowerCase(),
-            skills : skills ? skills.split(",").map(skill => skill.trim()).filter(Boolean) : [],
-            hourlyRate : rate,
-            bio,
-            isVerified: true,
-            location: {
-                type: "Point",
-                coordinates: [longitude,latitude]
+            // Validate coordinates
+            if (
+                !Number.isFinite(longitude) ||
+                !Number.isFinite(latitude) ||
+                longitude < -180 ||
+                longitude > 180 ||
+                latitude < -90 ||
+                latitude > 90
+            ) {
+                return res.status(400).json({
+                    error: "Valid longitude and latitude are required"
+                });
             }
-        }
 
-        if(uploadedImage){
-            updatedata.photoUrl = uploadedImage.secure_url;
-            updatedata.photoPublicId = uploadedImage.public_id;
-        }
-                console.log("G: Updating MongoDB...");
-            console.log("Logged-in User ID:", req.user._id);
-             console.log("Existing Labour User ID:", existinglabour?.userId);
-        const labourer = await Labour.findOneAndUpdate(
-            {userId: req.user._id},
-            {
-                $set: updatedata,
-            $setOnInsert: {
-                    userId: req.user._id
+            
+            if (!Number.isFinite(rate) || rate <= 0) {
+                return res.status(400).json({
+                    error: "Please select a valid hourly rate"
+                });
+            }
+
+            
+            const existingLabour = await Labour.findOne({
+                userId: req.user._id
+            });
+
+            
+            if (req.file) {
+                uploadedImage = await uploadToCloudinary(
+                    req.file.buffer,
+                    req.file.mimetype
+                );
+            }
+
+            const updateData = {
+                category: category.trim().toLowerCase(),
+
+                skills: skills
+                    ? skills.split(",")
+                        .map(skill => skill.trim())
+                        .filter(Boolean)
+                    : [],
+
+                hourlyRate: rate,
+                bio,
+
+                isVerified: true,
+
+                location: {
+                    type: "Point",
+                    coordinates: [longitude, latitude]
                 }
-            },
-            { upsert: true, new: true, runValidators: true }
-        )
-        console.log("H: MongoDB updated");
-        if(uploadedImage && existinglabour?.photoPublicId){
-            await cloudinary.uploader.destroy(
-                existinglabour.photoPublicId
-            )
-        }
-        console.log("I:sending response")
-        return res.json(labourer);
-    }catch(err){
-                console.error("POST /labour error:", err);
-        return res.status(400).json({error: err.message});
-    }
-})
-router.get("/search",validate(searchschema,"query"), async (req, res) => {
-    try {
-        const lng = Number(req.query.lng);
-        const lat = Number(req.query.lat);
-        const category = req.query.category?.trim();
-        const radius = Number(req.query.radius || 1000);
+            };
 
-        if (
-            !Number.isFinite(lng) ||
-            !Number.isFinite(lat) ||
-            !category ||
-            !Number.isFinite(radius) ||
-            radius <= 0
-        ) {
-            return res.status(400).json({
-                error: "Invalid search parameters"
+            if (uploadedImage) {
+                updateData.photoUrl = uploadedImage.secure_url;
+                updateData.photoPublicId = uploadedImage.public_id;
+            }
+
+            
+            const labourer = await Labour.findOneAndUpdate(
+                { userId: req.user._id },
+                {
+                    $set: updateData,
+                    $setOnInsert: {
+                        userId: req.user._id
+                    }
+                },
+                {
+                    upsert: true,
+                    new: true,
+                    runValidators: true
+                }
+            );
+
+            databaseUpdated = true;
+
+            
+            if (
+                uploadedImage &&
+                existingLabour?.photoPublicId
+            ) {
+                try {
+                    await cloudinary.uploader.destroy(
+                        existingLabour.photoPublicId
+                    );
+                } catch (deleteError) {
+                    console.error(
+                        "Old Cloudinary image deletion failed:",
+                        deleteError
+                    );
+                }
+            }
+
+            return res.status(200).json(labourer);
+
+        } catch (err) {
+            console.error("POST /labour error:", err);
+
+            
+            if (uploadedImage && !databaseUpdated) {
+                try {
+                    await cloudinary.uploader.destroy(
+                        uploadedImage.public_id
+                    );
+                } catch (deleteError) {
+                    console.error(
+                        "Cloudinary cleanup failed:",
+                        deleteError
+                    );
+                }
+            }
+
+            return res.status(500).json({
+                error: "Unable to create or update labour profile"
             });
         }
+    }
+);
 
-        const results = await Labour.aggregate([
-            {
-                $geoNear: {
-                    near: {
-                        type: "Point",
-                        coordinates: [lng, lat]
-                    },
-                    distanceField: "distance",
-                    maxDistance: radius,
-                    spherical: true,
-                    query: {
-                        category: {
-                            $regex: `^${category}$`,
-                            $options: "i"
+
+router.get(
+    "/search",
+    validate(searchschema, "query"),
+    async (req, res) => {
+        try {
+            const lng = Number(req.query.lng);
+            const lat = Number(req.query.lat);
+            const category = req.query.category.trim().toLowerCase();
+            const radius = Number(req.query.radius || 1000);
+
+            if (
+                !Number.isFinite(lng) ||
+                !Number.isFinite(lat) ||
+                !category ||
+                !Number.isFinite(radius) ||
+                radius <= 0
+            ) {
+                return res.status(400).json({
+                    error: "Invalid search parameters"
+                });
+            }
+
+            const results = await Labour.aggregate([
+                {
+                    $geoNear: {
+                        near: {
+                            type: "Point",
+                            coordinates: [lng, lat]
                         },
-                        availability: true
+                        distanceField: "distance",
+                        maxDistance: radius,
+                        spherical: true,
+                        query: {
+                            category: category,
+                            isVerified: true,
+                            availability: true
+                        }
+                    }
+                },
+
+                {
+                    $addFields: {
+                        score: {
+                            $subtract: [
+                                { $multiply: ["$avgRating", 20] },
+                                { $divide: ["$distance", 1000] }
+                            ]
+                        }
+                    }
+                },
+
+                {
+                    $sort: {
+                        score: -1
+                    }
+                },
+
+                {
+                    $limit: 20
+                },
+
+                {
+                    $project: {
+                        userId: 1,
+                        category: 1,
+                        skills: 1,
+                        bio: 1,
+                        photoUrl: 1,
+                        hourlyRate: 1,
+                        location: 1,
+                        avgRating: 1,
+                        ratingCount: 1,
+                        availability: 1,
+                        distance: 1
                     }
                 }
-            },
-            {
-                $addFields: {
-                    score: {
-                        $subtract: [
-                            { $multiply: ["$avgRating", 20] },
-                            { $divide: ["$distance", 1000] }
-                        ]
-                    }
-                }
-            },
-            { $sort: { score: -1 } },
-            { $limit: 20 }
-        ]);
+            ]);
 
-        console.log("Search parameters:", {
-            lng, lat, category, radius
-        });
-        console.log("Results found:", results.length);
+            return res.json(results);
 
-        res.json(results);
-    } catch (err) {
-        console.error("Search error:", err);
-        res.status(500).json({ error: err.message });
+        } catch (err) {
+            console.error("Labour search error:", err);
+
+            return res.status(500).json({
+                error: "Unable to search for labourers"
+            });
+        }
     }
-});
-router.get("/:id",validate(objectIdSchema),async(req,res)=>{
-    try{
- const findlabour = await Labour.findById(req.params.id).populate("userId","name email");
- if(!findlabour){
-    return res.status(404).json({
-        error: "Labour profile not found"
-    })
- }
- res.json(findlabour)
-    }catch(err){
-        return res.status(400).json({error: err.message});
+);
+
+// Get public labour profile by ID
+router.get(
+    "/:id",
+    validate(objectIdSchema, "params"),
+    async (req, res) => {
+        try {
+            const findLabour = await Labour.findOne({
+                _id: req.params.id,
+                isVerified: true
+            }).populate("userId", "name");
+
+            if (!findLabour) {
+                return res.status(404).json({
+                    error: "Labour profile not found"
+                });
+            }
+
+            return res.json(findLabour);
+
+        } catch (err) {
+            console.error("GET /labour/:id error:", err);
+
+            return res.status(500).json({
+                error: "Unable to retrieve labour profile"
+            });
+        }
     }
-});
+);
+
 module.exports = router;

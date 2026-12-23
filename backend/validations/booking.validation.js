@@ -14,13 +14,18 @@ const createbookingschema = Joi.object({
         .trim()
         .min(2)
         .max(50)
-        .required(),
+        .required()
+        .messages({
+            "string.empty": "Category is required",
+            "any.required": "Category is required"
+        }),
 
     scheduledAt: Joi.date()
         .iso()
         .greater("now")
         .required()
         .messages({
+            "date.base": "Invalid booking date",
             "date.greater": "Booking date must be in the future",
             "any.required": "Scheduled date is required"
         })
@@ -30,7 +35,11 @@ const progressschema = Joi.object({
     status: Joi.string()
         .valid("on_the_way", "arrived", "work_started", "completed")
         .required()
-});
+        .messages({
+            "any.only": "Invalid booking progress status",
+            "any.required": "Booking status is required"
+        })
+}).unknown(false);
 
 module.exports = {
     createbookingschema,

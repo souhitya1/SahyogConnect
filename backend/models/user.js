@@ -1,15 +1,25 @@
 const mongoose = require("mongoose");
 const passportLocalMongoose = require("passport-local-mongoose");
 const userschema = new mongoose.Schema({
-  name: String,
-  phone: { type: String, unique: true },
+  name:{
+    type: String,
+        required: true,
+        trim: true,
+        minlength: 3,
+        maxlength: 50
+  },
+  phone: {  type: String,
+        required: true,
+        unique: true,
+        match: /^[6-9]\d{9}$/
+    },
   email:{
     type: String,
     required: true,
     lowercase: true,
-    trim: true
+    trim: true,
+    unique: true
   },
-  password: String,
   role: { type: String, enum: ['user', 'laborer'], required: true },
 
   isVerified: {

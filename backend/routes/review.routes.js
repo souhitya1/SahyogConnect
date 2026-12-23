@@ -5,7 +5,8 @@ const Booking = require("../models/booking");
 const Review = require("../models/review");
 const {reviewSchema, reviewParamsSchema} = require("../validations/review.validation");
 const validate = require("../middleware/validate")
-router.post("/",validate(reviewSchema),async (req,res)=>{
+const authorizedRoles = require("../middleware/authorizedRoles");
+router.post("/",authorizedRoles("user"),validate(reviewSchema),async (req,res)=>{
     try{
         if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"});
         const {bookingId , rating, comment} = req.body;
@@ -40,7 +41,7 @@ router.post("/",validate(reviewSchema),async (req,res)=>{
         return res.status(400).json({error: err.message})
     }
 })
-router.get("/my",async(req,res)=>{
+router.get("/my",authorizedRoles("user"),async(req,res)=>{
     try{
      if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"});
      const reviews = await Review.find({
