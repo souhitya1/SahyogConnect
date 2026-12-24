@@ -173,21 +173,31 @@ router.get(
     validate(searchschema, "query"),
     async (req, res) => {
         try {
-            const lng = Number(req.query.lng);
-            const lat = Number(req.query.lat);
-            const category = req.query.category.trim().toLowerCase();
-            const radius = Number(req.query.radius || 1000);
+            const{
+                lat,
+                lng,
+                category,
+                radius,
+                minRating,
+                minPrice,
+                maxPrice,
+                sortBy
+            } = req.validatedQuery
 
-            if (
-                !Number.isFinite(lng) ||
-                !Number.isFinite(lat) ||
-                !category ||
-                !Number.isFinite(radius) ||
-                radius <= 0
-            ) {
-                return res.status(400).json({
-                    error: "Invalid search parameters"
-                });
+            const filters= {
+                category: category.toLowerCase(),
+                isVerified: true,
+                availability: true,
+                avgRating: {$gte: minRating}
+            };
+            if(minPrice !== undefined || maxPrice!== undefined){
+                filters.hourlyRate = {};
+                if(minPrice !== undefined){
+                    filters.hourlyRate.$gte = minPrice
+                }
+                if(maxPrice !== undefined){
+                    filters.hourlyRate.$lte = maxPrice
+                }
             }
 
             const results = await Labour.aggregate([
@@ -200,11 +210,7 @@ router.get(
                         distanceField: "distance",
                         maxDistance: radius,
                         spherical: true,
-                        query: {
-                            category: category,
-                            isVerified: true,
-                            availability: true
-                        }
+                        query: filters
                     }
                 },
 
@@ -220,9 +226,34 @@ router.get(
                 },
 
                 {
-                    $sort: {
-                        score: -1
+                    $sort: (()=>{
+                        switch(sortBy){
+                       case "rating":
+                        return{
+                           avgRating: -1,
+                          ratingCount: -1 
+                        };
+                        case "price_low":
+                return {
+                    hourlyRate: 1
+                };
+
+            case "price_high":
+                return {
+                    hourlyRate: -1
+                };
+
+            case "distance":
+                return {
+                    distance: 1
+                };
+
+            default:
+                return {
+                    score: -1
+                };
                     }
+                    })()
                 },
 
                 {

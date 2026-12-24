@@ -13,7 +13,12 @@ module.exports = (schema, source = "body") => {
             });
         }
 
-        req[source] = value;
+        if (source === "query") {
+            req.validatedQuery = value;
+        } else {
+            req[source] = value;
+        }
+
         next();
     };
 };

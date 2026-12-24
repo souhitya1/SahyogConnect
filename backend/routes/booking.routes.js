@@ -4,17 +4,17 @@ const Booking = require("../models/booking");
 const Labour = require("../models/labour");
 const mongoose = require("mongoose");
 const requireverifiedLabourer = require("../middleware/requireverifiedLabourer")
-const {createbookingschema,progressschema} = require("../validations/booking.validation");
+const {createbookingschema,progressschema,bookingIdParamsSchema,userIdParamsSchema,labourIdParamsSchema} = require("../validations/booking.validation");
 const validate = require("../middleware/validate");
 const authorizedRoles = require("../middleware/authorizedRoles");
 
 router.post("/",authorizedRoles("user"),validate(createbookingschema),async (req,res)=>{
     try{
-    if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"});
         const{ labourId,scheduledAt,category} = req.body;
         const labour = await Labour.findOne({
             _id: labourId,
-            isVerified: true
+            isVerified: true,
+            availability: true
         });
         if(!labour){
             return res.status(404).json({
@@ -37,7 +37,7 @@ router.post("/",authorizedRoles("user"),validate(createbookingschema),async (req
         return res.status(400).json({error: err.message})
     }
 })
-router.get("/my",async(req,res)=>{
+router.get("/my",authorizedRoles("user"),async(req,res)=>{
  try{
     if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"});
    const bookings = await Booking.find({
@@ -57,6 +57,8 @@ router.get("/labourer/my",requireverifiedLabourer,async(req,res)=>{
     if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"}); 
     const labour = await Labour.findOne({
         userId: req.user._id,
+        isVerified: true,
+        availability: true
     })
     if(!labour){
          return res.status(404).json({
@@ -74,7 +76,7 @@ router.get("/labourer/my",requireverifiedLabourer,async(req,res)=>{
     return res.status(500).json({ error: err.message });
   }
 });
-router.patch("/:id/progress",requireverifiedLabourer,validate(progressschema),async(req,res)=>{
+router.patch("/:id/progress",requireverifiedLabourer,validate(bookingIdParamsSchema, "params"),validate(progressschema),async(req,res)=>{
  try{
      if (!mongoose.isValidObjectId(req.params.id)){
             return res.status(400).json({ error: "Invalid booking ID" });
@@ -127,7 +129,7 @@ router.patch("/:id/progress",requireverifiedLabourer,validate(progressschema),as
     return res.status(500).json({ error: err.message });
  }
 })
-router.get("/user/:userId",async(req,res)=>{
+router.get("/user/:userId", authorizedRoles("user"),validate(userIdParamsSchema, "params"),async(req,res)=>{
     try{
          if (!req.isAuthenticated()) {
             return res.status(401).json({ error: "Not logged in" });
@@ -141,7 +143,7 @@ router.get("/user/:userId",async(req,res)=>{
         return res.status(400).json({error: err.message});
     }
 })
-router.get("/labour/:labourId",requireverifiedLabourer,async(req,res)=>{
+router.get("/labour/:labourId",requireverifiedLabourer,validate(labourIdParamsSchema, "params"),async(req,res)=>{
     try{
         const labour = await Labour.findOne({
             userId: req.user._id
@@ -188,16 +190,16 @@ async function updatestatus(req,res,currentstatus,newstatus){
      return res.status(500).json({ error: err.message });
     }
 }
-router.patch("/:id/accept",requireverifiedLabourer,(req,res)=>{
+router.patch("/:id/accept",requireverifiedLabourer,validate(bookingIdParamsSchema, "params"),(req,res)=>{
     updatestatus(req,res,"pending","accepted")
 })
-router.patch("/:id/reject",requireverifiedLabourer,(req,res)=>{
+router.patch("/:id/reject",requireverifiedLabourer,validate(bookingIdParamsSchema, "params"),(req,res)=>{
     updatestatus(req,res,"pending","rejected")
 })
-router.patch("/:id/complete",requireverifiedLabourer,(req,res)=>{
+router.patch("/:id/complete",requireverifiedLabourer,validate(bookingIdParamsSchema, "params"),(req,res)=>{
     updatestatus(req,res,"work_started","completed")
 })
-router.patch("/:id/cancel",async(req,res)=>{
+router.patch("/:id/cancel",authorizedRoles("user"),validate(bookingIdParamsSchema, "params"),async(req,res)=>{
     try{
     if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"});
      if (!mongoose.isValidObjectId(req.params.id)) {

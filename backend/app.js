@@ -56,7 +56,7 @@ const flash = require("connect-flash")
 const LocalStrategy = require('passport-local').Strategy;
 const User = require("./models/user")
 const PORT = process.env.PORT || 8080;
-const MongoStore = require("connect-mongo");
+const MongoStore = require("connect-mongo").default;
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json());
 app.set("views", path.join(__dirname, "/views"));

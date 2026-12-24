@@ -40,8 +40,22 @@ const progressschema = Joi.object({
             "any.required": "Booking status is required"
         })
 }).unknown(false);
+const bookingIdParamsSchema = Joi.object({
+    id: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).required()
+}).unknown(false);
+
+const userIdParamsSchema = Joi.object({
+    userId: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).required()
+}).unknown(false);
+
+const labourIdParamsSchema = Joi.object({
+    labourId: Joi.string().pattern(/^[0-9a-fA-F]{24}$/).required()
+}).unknown(false);
 
 module.exports = {
     createbookingschema,
-    progressschema
+    progressschema,
+    bookingIdParamsSchema,
+    userIdParamsSchema,
+    labourIdParamsSchema
 };

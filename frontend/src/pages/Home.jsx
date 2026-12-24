@@ -59,6 +59,10 @@ function Home(){
     22.57,
     88.36
    ])
+   const [minRating, setMinRating] = useState("0");
+   const [minPrice, setMinPrice] = useState("");
+   const [maxPrice, setMaxPrice] = useState("");
+   const [sortBy, setSortBy] = useState("recommended");
    const detectLocation = () => {
         seterror("");
         if (!navigator.geolocation) {
@@ -98,16 +102,35 @@ function Home(){
          seterror("Please enter valid latitude and longitude.");
             return;
        }
+       if (
+    (minPrice !== "" && (!Number.isFinite(Number(minPrice)) || Number(minPrice) < 0)) ||
+    (maxPrice !== "" && (!Number.isFinite(Number(maxPrice)) || Number(maxPrice) <= 0))
+) {
+    seterror("Please enter valid price values.");
+    return;
+}
+
+if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
+    seterror("Minimum price cannot exceed maximum price.");
+    return;
+}
        setloading(true);
        try{
-         const res = await api.get("/labour/search",{
-          params:{
-            lng,
+         const params= {
             lat,
+            lng,
             category: catagory,
-            radius: 10000
-          }
-         })
+            radius: 10000,
+            minRating: Number(minRating),
+            sortBy
+         }
+         if(minPrice != ""){
+            params.minPrice = Number(minPrice);
+         }
+         if(maxPrice != ""){
+            params.maxPrice = Number(maxPrice)
+         }
+         const res = await api.get("/labour/search",{params})
          setresults(res.data)
          setuserposition([latitude,longitude]);
          setsearched(true);
@@ -136,7 +159,87 @@ function Home(){
                         <option value="painter">Painter</option>
                     </select>
                 </div>
+                {/* Labour Filters */}
+<div className="border-t border-slate-200 pt-4">
+    <h2 className="font-semibold text-slate-800 mb-3">
+        Filters & Sorting
+    </h2>
 
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        {/* Minimum Rating */}
+        <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700">
+                Minimum Rating
+            </label>
+
+            <select
+                value={minRating}
+                onChange={(e) => setMinRating(e.target.value)}
+                className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
+            >
+                <option value="0">All Ratings</option>
+                <option value="3">3+ Stars</option>
+                <option value="3.5">3.5+ Stars</option>
+                <option value="4">4+ Stars</option>
+                <option value="4.5">4.5+ Stars</option>
+                <option value="5">5 Stars</option>
+            </select>
+        </div>
+
+        {/* Sorting */}
+        <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700">
+                Sort By
+            </label>
+
+            <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
+            >
+                <option value="recommended">Recommended</option>
+                <option value="rating">Highest Rating</option>
+                <option value="price_low">Lowest Price</option>
+                <option value="price_high">Highest Price</option>
+                <option value="distance">Nearest First</option>
+            </select>
+        </div>
+
+        {/* Minimum Price */}
+        <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700">
+                Minimum Hourly Price (₹)
+            </label>
+
+            <input
+                type="number"
+                min="0"
+                placeholder="e.g. 100"
+                value={minPrice}
+                onChange={(e) => setMinPrice(e.target.value)}
+                className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
+            />
+        </div>
+
+        {/* Maximum Price */}
+        <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-semibold text-slate-700">
+                Maximum Hourly Price (₹)
+            </label>
+
+            <input
+                type="number"
+                min="1"
+                placeholder="e.g. 500"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(e.target.value)}
+                className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
+            />
+        </div>
+
+    </div>
+</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1.5">
                         <label className="text-sm font-semibold text-slate-700">Longitude</label>
@@ -164,7 +267,18 @@ function Home(){
                     >
                         Use my real location instead
                     </button>
-
+                   <button
+    type="button"
+    onClick={() => {
+        setMinRating("0");
+        setMinPrice("");
+        setMaxPrice("");
+        setSortBy("recommended");
+    }}
+    className="text-sm font-semibold text-slate-600 border border-slate-300 rounded-lg px-5 py-2 hover:bg-slate-50"
+>
+    Reset Filters
+</button>
                     <button
                         type="submit"
                         disabled={loading}

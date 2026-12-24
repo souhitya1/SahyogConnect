@@ -88,7 +88,7 @@ router.post("/logout", (req, res) => {
       }
        res.clearCookie("connect.sid", {
                 httpOnly: true,
-                secure: false,
+                secure: process.env.NODE_ENV === "production",
                 sameSite: "lax"
             });
     })

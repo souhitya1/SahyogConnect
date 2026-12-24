@@ -45,7 +45,7 @@ const verificationschema = Joi.object({
                 "string.pattern.base": "Enter a valid 10-character Voter ID"
             })
     })
-});
+}).unknown(false);
 
 const reviewschema = Joi.object({
     status: Joi.string()
@@ -57,7 +57,7 @@ const reviewschema = Joi.object({
         .max(500)
         .allow("")
         .default("")
-});
+}).unknown(false);
 
 module.exports = {
     verificationschema,

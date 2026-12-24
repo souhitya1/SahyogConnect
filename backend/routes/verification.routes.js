@@ -5,12 +5,10 @@ const requireAdmin = require("../middleware/requireAdmin")
 const Labour = require("../models/labour")
 const validate = require("../middleware/validate");
 const {verificationschema, reviewschema} = require("../validations/verification.validation")
+const { objectIdSchema } = require("../validations/id.validation");
 
 router.post("/submit",validate(verificationschema),async(req,res)=>{
 try{
-  console.log("Verification request body:", req.body);
-console.log("Selected ID type:", req.body.idType);
-console.log("Entered ID number:", req.body.idNumber);
  if(!req.isAuthenticated()){
     return res.status(401).json({
         error: "Please log in first"
@@ -99,20 +97,21 @@ router.get("/pending",requireAdmin,async(req,res)=>{
     });
   }
 })
-router.patch("/:id/review",validate(reviewschema),requireAdmin,async(req,res)=>{
+router.patch("/:id/review",requireAdmin,validate(objectIdSchema,"params"),validate(reviewschema),async(req,res)=>{
   try{
     console.log("PATCH review requested by:", req.user.email);
         console.log("Admin status:", req.user.isAdmin);
         console.log("Request body:", req.body);
     const {status,note} = req.body;
     if(!["approved", "rejected"].includes(status)){
-        return res.status(401).json({
+        return res.status(400).json({
                 error: "Status must be approved or rejected."
         })
     }
     const labourer = await User.findOne({
         _id: req.params.id,
-        role: "laborer"
+        role: "laborer",
+        verificationStatus: "pending"
     })
     if(!labourer){
         return res.status(404).json({
