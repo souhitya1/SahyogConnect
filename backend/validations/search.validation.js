@@ -36,7 +36,9 @@ const searchschema = Joi.object({
 
     sortBy: Joi.string()
     .valid("recommended", "rating", "price_low", "price_high", "distance")
-    .default("recommended")
+    .default("recommended"),
+    scheduledAt: Joi.date().iso().greater("now").required(),
+    durationHours: Joi.number().integer().min(1).max(8).required(),
 }).custom((value,helpers)=>{
     if(value.minPrice !== undefined &&
         value.maxPrice !== undefined &&

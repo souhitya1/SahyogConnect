@@ -45,6 +45,11 @@ function MapUpdator({center}){
     },[map,center]);
     return null;
 }
+function getLocalDateTime() {
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    return now.toISOString().slice(0, 16);
+}
 
 function Home(){
    const [catagory,setcatagory] = useState("electrician")
@@ -63,6 +68,8 @@ function Home(){
    const [minPrice, setMinPrice] = useState("");
    const [maxPrice, setMaxPrice] = useState("");
    const [sortBy, setSortBy] = useState("recommended");
+   const [scheduledAt, setScheduledAt] = useState("");
+   const [durationHours, setDurationHours] = useState("2");
    const detectLocation = () => {
         seterror("");
         if (!navigator.geolocation) {
@@ -122,7 +129,9 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
             category: catagory,
             radius: 10000,
             minRating: Number(minRating),
-            sortBy
+            sortBy,
+            scheduledAt,
+            durationHours: Number(durationHours)
          }
          if(minPrice != ""){
             params.minPrice = Number(minPrice);
@@ -159,7 +168,7 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
                         <option value="painter">Painter</option>
                     </select>
                 </div>
-                {/* Labour Filters */}
+                
 <div className="border-t border-slate-200 pt-4">
     <h2 className="font-semibold text-slate-800 mb-3">
         Filters & Sorting
@@ -167,7 +176,7 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
 
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-        {/* Minimum Rating */}
+        
         <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-700">
                 Minimum Rating
@@ -187,7 +196,7 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
             </select>
         </div>
 
-        {/* Sorting */}
+        
         <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-700">
                 Sort By
@@ -206,7 +215,7 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
             </select>
         </div>
 
-        {/* Minimum Price */}
+        
         <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-700">
                 Minimum Hourly Price (₹)
@@ -222,7 +231,6 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
             />
         </div>
 
-        {/* Maximum Price */}
         <div className="flex flex-col gap-1.5">
             <label className="text-sm font-semibold text-slate-700">
                 Maximum Hourly Price (₹)
@@ -237,6 +245,42 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
                 className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
             />
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+    <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-semibold text-slate-700">
+            Booking Date & Time
+        </label>
+
+        <input
+            type="datetime-local"
+            value={scheduledAt}
+            min={getLocalDateTime()}
+            onChange={(e) => setScheduledAt(e.target.value)}
+            required
+            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
+        />
+    </div>
+
+    <div className="flex flex-col gap-1.5">
+        <label className="text-sm font-semibold text-slate-700">
+            Estimated Duration
+        </label>
+
+        <select
+            value={durationHours}
+            onChange={(e) => setDurationHours(e.target.value)}
+            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm"
+        >
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((hour) => (
+                <option key={hour} value={hour}>
+                    {hour} {hour === 1 ? "Hour" : "Hours"}
+                </option>
+            ))}
+        </select>
+    </div>
+
+</div>
 
     </div>
 </div>

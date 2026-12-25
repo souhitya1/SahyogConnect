@@ -28,7 +28,13 @@ const createbookingschema = Joi.object({
             "date.base": "Invalid booking date",
             "date.greater": "Booking date must be in the future",
             "any.required": "Scheduled date is required"
-        })
+        }),
+        
+        durationHours: Joi.number()
+        .integer()
+        .min(1)
+        .max(8)
+        .required()
 });
 
 const progressschema = Joi.object({

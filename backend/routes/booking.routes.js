@@ -10,7 +10,7 @@ const authorizedRoles = require("../middleware/authorizedRoles");
 
 router.post("/",authorizedRoles("user"),validate(createbookingschema),async (req,res)=>{
     try{
-        const{ labourId,scheduledAt,category} = req.body;
+        const{ labourId,scheduledAt,category, durationHours} = req.body;
         const labour = await Labour.findOne({
             _id: labourId,
             isVerified: true,
@@ -25,6 +25,26 @@ router.post("/",authorizedRoles("user"),validate(createbookingschema),async (req
             return res.status(400).json({
                 error: "Labour category not found"
             })
+        }
+        const startAt = new Date(scheduledAt);
+        const endAt = new Date(startAt.getTime() + durationHours * 60 * 60 * 1000);
+        const activeStatuses = [
+            "pending",
+            "accepted",
+            "on_the_way",
+            "arrived",
+            "work_started"
+        ];
+        const existingBooking = await Booking.findOne({
+            labourId: labour._id,
+            status: activeStatuses,
+            scheduledAt: {$lt: endAt},
+            endAt: {$gt: startAt}
+        })
+        if(existingBooking){
+            return res.status(409).json({
+                error: "This labourer is already booked during the selected time. Please choose another time or labourer."
+            });
         }
         const newbooking = await Booking.create({
             userId: req.user._id,
@@ -57,8 +77,7 @@ router.get("/labourer/my",requireverifiedLabourer,async(req,res)=>{
     if(!req.isAuthenticated()) return res.status(401).json({error: "Not logged in"}); 
     const labour = await Labour.findOne({
         userId: req.user._id,
-        isVerified: true,
-        availability: true
+        isVerified: true
     })
     if(!labour){
          return res.status(404).json({

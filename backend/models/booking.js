@@ -19,7 +19,18 @@ const bookingSchema = new mongoose.Schema({
   scheduledAt:{
      type: Date,
     required: true
-  }
+  },
+    durationHours: {
+        type: Number,
+        required: true,
+        min: 1,
+        max: 8
+    },
+
+    endAt: {
+        type: Date,
+        required: true
+    }
 }, { timestamps: true });
 bookingSchema.index({ userId: 1, scheduledAt: 1 });
 bookingSchema.index({ labourId: 1, scheduledAt: 1 });

@@ -6,6 +6,7 @@ const requireVerifiedLaborer = require("../middleware/requireverifiedLabourer");
 const upload = require("../middleware/upload");
 const cloudinary = require("../config/cloudinary");
 const validate = require("../middleware/validate");
+const Booking = require("../models/booking");
 
 const { labourschema } = require("../validations/labour.validation");
 const { searchschema } = require("../validations/search.validation");
@@ -47,7 +48,7 @@ router.post(
             const longitude = Number(lng);
             const rate = Number(hourlyRate);
 
-            // Validate coordinates
+            
             if (
                 !Number.isFinite(longitude) ||
                 !Number.isFinite(latitude) ||
@@ -181,8 +182,20 @@ router.get(
                 minRating,
                 minPrice,
                 maxPrice,
-                sortBy
+                sortBy,
+                scheduledAt,
+                durationHours
             } = req.validatedQuery
+
+            const requestedStartAt = new Date(scheduledAt);
+            const requestedEndAt= new Date(requestedStartAt.getTime() + durationHours * 60 * 60 * 1000);
+            const activeStatuses = [
+            "pending",
+            "accepted",
+             "on_the_way",
+            "arrived",
+            "work_started"
+             ];
 
             const filters= {
                 category: category.toLowerCase(),
@@ -212,18 +225,64 @@ router.get(
                         spherical: true,
                         query: filters
                     }
+                    
                 },
+                {
+    $lookup: {
+        from: Booking.collection.name,
+        let: {
+            labourId: "$_id"
+        },
+        pipeline: [
+            {
+                $addFields: {
+                    effectiveEndAt: {
+                        $ifNull: [
+                            "$endAt",
+                            { $add: ["$scheduledAt", 2 * 60 * 60 * 1000] }
+                        ]
+                    }
+                }
+            },
+            {
+                $match: {
+                    $expr: {
+                        $and: [
+                            { $eq: ["$labourId", "$$labourId"] },
+                            { $in: ["$status", activeStatuses] },
+                            { $lt: ["$scheduledAt", requestedEndAt] },
+                            { $gt: ["$effectiveEndAt", requestedStartAt] }
+                        ]
+                    }
+                }
+            },
+            { $limit: 1 }
+        ],
+        as: "conflictingBookings"
+    }
+},
+{
+    $match: {
+        conflictingBookings: { $eq: [] }
+    }
+},
 
                 {
-                    $addFields: {
-                        score: {
-                            $subtract: [
-                                { $multiply: ["$avgRating", 20] },
-                                { $divide: ["$distance", 1000] }
-                            ]
-                        }
-                    }
+    $addFields: {
+        effectiveEndAt: {
+            $cond: {
+                if: { $ne: [{ $type: "$endAt" }, "date"] },
+                then: {
+                    $add: [
+                        "$scheduledAt",
+                        2 * 60 * 60 * 1000
+                    ]
                 },
+                else: "$endAt"
+            }
+        }
+    }
+},
 
                 {
                     $sort: (()=>{

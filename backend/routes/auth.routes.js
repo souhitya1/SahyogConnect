@@ -77,23 +77,20 @@ router.post("/login",validate(loginschema),(req,res,next)=>{
 });
 })(req,res,next);
 });
-router.post("/logout", (req, res) => {
-  req.logout((err) => {
-    if (err) return res.status(500).json({ error: "Logout failed" });
-    req.session.destroy((err)=>{
-      if(err){
-        return res.status(500).json({
-          error: "Session destruction failed"
-        })
-      }
-       res.clearCookie("connect.sid", {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "lax"
+router.post("/logout", (req, res, next) => {
+    req.logout((err) => {
+        if (err) return next(err);
+
+        req.session.destroy((err) => {
+            if (err) return next(err);
+
+            res.clearCookie("connect.sid");
+            return res.status(200).json({
+                success: true,
+                message: "Logged out successfully"
             });
-    })
-    res.json({ message: "Logged out" });
-  });
+        });
+    });
 });
 router.get("/me",(req,res)=>{
     if(!req.isAuthenticated()){
