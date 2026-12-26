@@ -4,7 +4,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Navbar from "./components/Navbar";
 import { useAuth } from "./context/Authcontext";
-import LabourDetail from "./pages/labourDetail";
+import LabourDetail from "./pages/LabourDetail";
 import Createlabourprofile from "./pages/createlabourprofile";
 import Mybooking from "./pages/Mybooking";
 import Labourdashboard from "./pages/Labourdashboard";
