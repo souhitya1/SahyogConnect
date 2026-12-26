@@ -70,6 +70,13 @@ function Home(){
    const [sortBy, setSortBy] = useState("recommended");
    const [scheduledAt, setScheduledAt] = useState("");
    const [durationHours, setDurationHours] = useState("2");
+   const getBookingQuery = ()=>{
+    const bookingDate = new Date(scheduledAt);
+     return new URLSearchParams({
+            scheduledAt: bookingDate.toISOString(),
+            durationHours: String(durationHours)
+        }).toString();
+   }
    const detectLocation = () => {
         seterror("");
         if (!navigator.geolocation) {
@@ -121,6 +128,18 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
     seterror("Minimum price cannot exceed maximum price.");
     return;
 }
+if (!scheduledAt) {
+            seterror("Please select a booking date and time.");
+            return;
+        }
+        const bookingDate = new Date(scheduledAt);
+          if(
+            Number.isNaN(bookingDate.getTime()) ||
+            bookingDate <= new Date()
+        ) {
+            seterror("Please select a future booking date and time.");
+            return;
+        }
        setloading(true);
        try{
          const params= {
@@ -130,7 +149,7 @@ if(minPrice != "" && maxPrice != "" && Number(minPrice) > Number(maxPrice)){
             radius: 10000,
             minRating: Number(minRating),
             sortBy,
-            scheduledAt,
+            scheduledAt: bookingDate.toISOString(),
             durationHours: Number(durationHours)
          }
          if(minPrice != ""){

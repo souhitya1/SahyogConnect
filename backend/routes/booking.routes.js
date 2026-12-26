@@ -37,7 +37,7 @@ router.post("/",authorizedRoles("user"),validate(createbookingschema),async (req
         ];
         const existingBooking = await Booking.findOne({
             labourId: labour._id,
-            status: activeStatuses,
+            status: {$in: activeStatuses},
             scheduledAt: {$lt: endAt},
             endAt: {$gt: startAt}
         })
@@ -50,8 +50,12 @@ router.post("/",authorizedRoles("user"),validate(createbookingschema),async (req
             userId: req.user._id,
             labourId,
             category,
-            scheduledAt
+            scheduledAt: startAt,
+            durationHours,
+            endAt
         })
+        console.log("Scheduled At:", req.body.scheduledAt);
+        console.log("Server Time:", new Date().toISOString());
         res.status(201).json(newbooking);
     }catch(err){
         return res.status(400).json({error: err.message})

@@ -1,6 +1,16 @@
+
 module.exports = (schema, source = "body") => {
     return (req, res, next) => {
-        const { error, value } = schema.validate(req[source], {
+        const data = req[source];
+
+        if (!data) {
+            return res.status(400).json({
+                success: false,
+                error: `Request ${source} is missing`
+            });
+        }
+
+        const { error, value } = schema.validate(data, {
             abortEarly: false,
             stripUnknown: true,
             convert: true

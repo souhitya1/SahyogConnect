@@ -1,4 +1,4 @@
-import {Routes,Route} from "react-router-dom";
+import {Routes,Route, useLocation} from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -15,9 +15,12 @@ import SahyogAI from "./pages/sahyogAI";
 
 function App(){
   const {user} = useAuth();
+  const location = useLocation();
+
+  const isAdminPage = location.pathname.startsWith("/admin");
   return(
     <>
-     <Navbar/>
+     {!isAdminPage && <Navbar/>}
     <Routes>
       <Route path="/" element={<Home/>}/>
       <Route path="/login" element={<Login/>}/>

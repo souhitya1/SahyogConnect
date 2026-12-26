@@ -54,7 +54,7 @@ router.get("/my",authorizedRoles("user"),async(req,res)=>{
     });
     }
 })
-router.get("/labour/:labourId",validate(reviewParamsSchema),async(req,res)=>{
+router.get("/labour/:labourId",validate(reviewParamsSchema,"params"),async(req,res)=>{
     try{
  const review = await Review.find({labourId: req.params.labourId}).populate("userId", "name")
             .sort({ createdAt: -1 });
