@@ -36,7 +36,6 @@ function LabourDetail() {
 
             setlabour(labourres.data);
             setreviews(reviewres.data);
-
         } catch (err) {
             seterror(
                 err.response?.data?.error || "Failed to load labour"
@@ -52,7 +51,6 @@ function LabourDetail() {
 
     const handlebooking = async (e) => {
         e.preventDefault();
-
         setbookingmsg("");
 
         if (!user) {
@@ -88,10 +86,8 @@ function LabourDetail() {
             await api.post("/bookings", bookingData);
 
             setbookingmsg("Booking requested successfully!");
-
             setscheduledAt("");
             setdurationHours("2");
-
         } catch (err) {
             setbookingmsg(
                 err.response?.data?.error ||
@@ -105,199 +101,411 @@ function LabourDetail() {
 
     if (loading) {
         return (
-            <p className="max-w-2xl mx-auto px-4 py-10 text-slate-600">
-                Loading...
-            </p>
+            <div className="min-h-screen bg-[#f3faf8] flex items-center justify-center">
+                <div className="text-center">
+                    <div className="w-10 h-10 border-4 border-[#bce7df] border-t-[#078f8b] rounded-full animate-spin mx-auto mb-4"></div>
+                    <p className="text-slate-500 font-medium">
+                        Loading labourer details...
+                    </p>
+                </div>
+            </div>
         );
     }
 
     if (error) {
         return (
-            <p className="max-w-2xl mx-auto px-4 py-10 text-red-700">
-                {error}
-            </p>
+            <div className="min-h-screen bg-[#f3faf8] flex items-center justify-center px-4">
+                <div className="bg-white border border-red-100 rounded-2xl p-8 text-center max-w-md w-full shadow-sm">
+                    <div className="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg
+                            className="w-7 h-7"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 3h16.96a2 2 0 001.7-3L13.7 3.86a2 2 0 00-3.4 0z"
+                            />
+                        </svg>
+                    </div>
+                    <h2 className="text-xl font-bold text-slate-800 mb-2">
+                        Unable to load profile
+                    </h2>
+                    <p className="text-sm text-red-600">{error}</p>
+                    <button
+                        onClick={fetchdata}
+                        className="mt-5 px-6 py-2.5 bg-[#078f8b] hover:bg-[#067a77] text-white rounded-xl font-semibold transition"
+                    >
+                        Try again
+                    </button>
+                </div>
+            </div>
         );
     }
 
     if (!labour) return null;
 
     return (
-        <div className="max-w-2xl mx-auto px-4 py-10">
+        <div className="min-h-screen bg-[#f3faf8] py-8 sm:py-12 px-4">
+            <div className="max-w-6xl mx-auto">
 
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 flex items-center gap-5">
-
-                <img
-                    src={labour.photoUrl || "/default-profile.png"}
-                    alt={labour.userId?.name || "Labourer"}
-                    onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.src = "/default-profile.png";
-                    }}
-                    className="w-30 h-30 rounded-full object-cover border-4 border-slate-200"
-                />
-
-                <div>
-                    <h1 className="text-xl font-bold text-slate-900">
-                        {labour.userId?.name || "N/A"}
+                {/* Page heading */}
+                <div className="mb-8">
+                    <p className="text-sm font-semibold text-[#078f8b] mb-2">
+                        SAHYOGCONNECT / WORKER PROFILE
+                    </p>
+                    <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">
+                        Worker Profile
                     </h1>
-
-                    <p className="text-sm text-slate-500 capitalize">
-                        {labour.category}
+                    <p className="text-slate-500 mt-2">
+                        Get to know your service professional before booking.
                     </p>
                 </div>
-            </div>
 
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mt-5 flex flex-col gap-2.5">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-                <p>
-                    <strong className="text-slate-700">Bio:</strong>{" "}
-                    <span className="text-slate-600">{labour.bio}</span>
-                </p>
+                    {/* Left section */}
+                    <div className="lg:col-span-2 space-y-6">
 
-                <p>
-                    <strong className="text-slate-700">Rate:</strong>{" "}
-                    <span className="text-slate-900 font-semibold">
-                        ₹{labour.hourlyRate}/hr
-                    </span>
-                </p>
+                        {/* Profile card */}
+                        <div className="bg-white border border-[#e1efeb] rounded-3xl overflow-hidden shadow-sm">
 
-                <p>
-                    <strong className="text-slate-700">Skills:</strong>{" "}
-                    <span className="text-slate-600">
-                        {labour.skills?.join(", ") || "Not listed"}
-                    </span>
-                </p>
+                            <div className="h-32 sm:h-40 bg-gradient-to-r from-[#d6f3ec] via-[#c3eee5] to-[#e9f8f4] relative">
+                                <div className="absolute inset-0 opacity-30">
+                                    <div className="absolute w-40 h-40 rounded-full border border-[#078f8b] top-[-60px] right-16"></div>
+                                    <div className="absolute w-28 h-28 rounded-full border border-[#078f8b] bottom-[-50px] right-44"></div>
+                                </div>
+                            </div>
 
-                <p>
-                    <strong className="text-slate-700">Rating:</strong>{" "}
-                    <span className="text-slate-600">
-                        {labour.avgRating
-                            ? `${labour.avgRating.toFixed(1)} / 5`
-                            : "No ratings yet"}
-                        {" "}({labour.ratingCount} reviews)
-                    </span>
-                </p>
+                            <div className="px-6 sm:px-8 pb-7">
+                                <div className="flex flex-col sm:flex-row sm:items-end gap-4 -mt-16 relative">
 
-                <p>
-                    <strong className="text-slate-700">Availability:</strong>{" "}
-                    <span
-                        className={
-                            labour.availability
-                                ? "text-green-700 font-semibold"
-                                : "text-red-600 font-semibold"
-                        }
-                    >
-                        {labour.availability ? "Available" : "Not available"}
-                    </span>
-                </p>
+                                    <img
+                                        src={labour.photoUrl || "/default-profile.png"}
+                                        alt={labour.userId?.name || "Labourer"}
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = "/default-profile.png";
+                                        }}
+                                        className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border-4 border-white shadow-md bg-white"
+                                    />
 
-            </div>
+                                    <div className="flex-1 sm:pb-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h2 className="text-2xl font-bold text-slate-900">
+                                                {labour.userId?.name || "N/A"}
+                                            </h2>
 
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mt-5">
+                                            {labour.isVerified && (
+                                                <span className="inline-flex items-center gap-1 bg-[#e5f7f2] text-[#078f8b] px-3 py-1 rounded-full text-xs font-bold">
+                                                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fillRule="evenodd" d="M10 1.5l2.4 1.3 2.7.2 1.1 2.5 2.1 1.7-.5 2.7.5 2.7-2.1 1.7-1.1 2.5-2.7.2L10 18.5l-2.4-1.3-2.7-.2-1.1-2.5-2.1-1.7.5-2.7-.5-2.7 2.1-1.7 1.1-2.5 2.7-.2L10 1.5zm3.2 6.3a.75.75 0 00-1.1-1l-2.9 3.2-1.3-1.3a.75.75 0 00-1.1 1.1l1.9 1.9a.75.75 0 001.1 0l3.4-3.9z" clipRule="evenodd" />
+                                                    </svg>
+                                                    Verified
+                                                </span>
+                                            )}
+                                        </div>
 
-                <h2 className="text-lg font-bold text-slate-900 mb-4">
-                    Book this laborer
-                </h2>
+                                        <p className="text-[#078f8b] font-semibold capitalize mt-1">
+                                            {labour.category}
+                                        </p>
+                                    </div>
 
-                <form
-                    onSubmit={handlebooking}
-                    className="flex flex-col gap-3"
-                >
+                                    <div className="sm:pb-2">
+                                        <span className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold ${
+                                            labour.availability
+                                                ? "bg-green-50 text-green-700"
+                                                : "bg-red-50 text-red-600"
+                                        }`}>
+                                            <span className={`w-2 h-2 rounded-full ${
+                                                labour.availability ? "bg-green-500" : "bg-red-500"
+                                            }`}></span>
+                                            {labour.availability ? "Available" : "Not available"}
+                                        </span>
+                                    </div>
+                                </div>
 
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-sm font-semibold text-slate-700">
-                            Preferred date/time
-                        </label>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-100">
 
-                        <input
-                            type="datetime-local"
-                            value={scheduledAt.includes("Z")
-                                ? scheduledAt.slice(0, 16)
-                                : scheduledAt}
-                            onChange={(e) => setscheduledAt(e.target.value)}
-                            min={(() => {
-                                const now = new Date();
-                                now.setMinutes(
-                                    now.getMinutes() - now.getTimezoneOffset()
-                                );
-                                return now.toISOString().slice(0, 16);
-                            })()}
-                            required
-                            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 max-w-xs"
-                        />
-                    </div>
+                                    <div>
+                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">
+                                            Hourly rate
+                                        </p>
+                                        <p className="text-xl font-bold text-slate-900 mt-1">
+                                            ₹{labour.hourlyRate}
+                                            <span className="text-sm text-slate-400 font-medium">/hr</span>
+                                        </p>
+                                    </div>
 
-                    <div className="flex flex-col gap-1.5">
-                        <label className="text-sm font-semibold text-slate-700">
-                            Estimated Duration
-                        </label>
+                                    <div>
+                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">
+                                            Rating
+                                        </p>
+                                        <p className="text-xl font-bold text-slate-900 mt-1">
+                                            <span className="text-amber-400">★</span>{" "}
+                                            {labour.avgRating
+                                                ? labour.avgRating.toFixed(1)
+                                                : "New"}
+                                            <span className="text-sm text-slate-400 font-medium"> / 5</span>
+                                        </p>
+                                    </div>
 
-                        <select
-                            value={durationHours}
-                            onChange={(e) => setdurationHours(e.target.value)}
-                            className="border border-slate-300 rounded-xl px-3 py-2.5 text-sm max-w-xs"
-                        >
-                            {[1, 2, 3, 4, 5, 6, 7, 8].map((hour) => (
-                                <option key={hour} value={hour}>
-                                    {hour} {hour === 1 ? "Hour" : "Hours"}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                                    <div className="col-span-2 sm:col-span-1">
+                                        <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">
+                                            Reviews
+                                        </p>
+                                        <p className="text-xl font-bold text-slate-900 mt-1">
+                                            {labour.ratingCount || 0}
+                                        </p>
+                                    </div>
 
-                    <button
-                        type="submit"
-                        disabled={bookingloading}
-                        className="self-start bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 disabled:cursor-not-allowed text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors"
-                    >
-                        {bookingloading ? "Booking..." : "Request Booking"}
-                    </button>
+                                </div>
+                            </div>
+                        </div>
 
-                </form>
+                        {/* About section */}
+                        <div className="bg-white border border-[#e1efeb] rounded-3xl p-6 sm:p-8 shadow-sm">
 
-                {bookingmsg && (
-                    <p className="text-sm text-slate-700 mt-3">
-                        {bookingmsg}
-                    </p>
-                )}
+                            <div className="flex items-center gap-3 mb-5">
+                                <div className="w-10 h-10 bg-[#e5f7f2] text-[#078f8b] rounded-xl flex items-center justify-center">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M12 20h9M16.5 3.5a2.12 2.12 0 013 3L8 18l-4 1 1-4 11.5-11.5z" />
+                                    </svg>
+                                </div>
+                                <h2 className="text-xl font-bold text-slate-900">
+                                    About the worker
+                                </h2>
+                            </div>
 
-            </div>
-
-        
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mt-5">
-
-                <h2 className="text-lg font-bold text-slate-900 mb-4">
-                    Reviews
-                </h2>
-
-                {reviews.length === 0 && (
-                    <p className="text-sm text-slate-500">
-                        No reviews yet.
-                    </p>
-                )}
-
-                {reviews.map((review) => (
-                    <div
-                        key={review._id}
-                        className="border-b border-slate-100 last:border-0 py-3"
-                    >
-                        <p className="text-sm text-slate-800">
-                            <strong>
-                                {review.userId?.name || "Anonymous"}
-                            </strong>{" "}
-                            — {review.rating} / 5
-                        </p>
-
-                        {review.comment && (
-                            <p className="text-sm text-slate-600 mt-1">
-                                {review.comment}
+                            <p className="text-slate-600 leading-7">
+                                {labour.bio || "No biography has been added yet."}
                             </p>
-                        )}
+
+                            <div className="mt-7">
+                                <h3 className="font-bold text-slate-800 mb-3">
+                                    Skills and expertise
+                                </h3>
+
+                                <div className="flex flex-wrap gap-2">
+                                    {labour.skills?.length > 0 ? (
+                                        labour.skills.map((skill, index) => (
+                                            <span
+                                                key={index}
+                                                className="px-4 py-2 bg-[#effaf7] text-[#087f7b] rounded-xl text-sm font-semibold border border-[#d9f0e9]"
+                                            >
+                                                {skill}
+                                            </span>
+                                        ))
+                                    ) : (
+                                        <p className="text-sm text-slate-400">
+                                            No skills listed.
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Reviews */}
+                        <div className="bg-white border border-[#e1efeb] rounded-3xl p-6 sm:p-8 shadow-sm">
+
+                            <div className="flex items-center justify-between mb-6">
+                                <div>
+                                    <h2 className="text-xl font-bold text-slate-900">
+                                        Customer reviews
+                                    </h2>
+                                    <p className="text-sm text-slate-500 mt-1">
+                                        Feedback from previous customers
+                                    </p>
+                                </div>
+
+                                <div className="text-right">
+                                    <p className="text-2xl font-bold text-slate-900">
+                                        {labour.avgRating
+                                            ? labour.avgRating.toFixed(1)
+                                            : "—"}
+                                        <span className="text-amber-400 ml-1">★</span>
+                                    </p>
+                                    <p className="text-xs text-slate-400">
+                                        {reviews.length} reviews
+                                    </p>
+                                </div>
+                            </div>
+
+                            {reviews.length === 0 ? (
+                                <div className="text-center py-10 bg-[#f7fbfa] rounded-2xl">
+                                    <div className="text-3xl mb-3">☆</div>
+                                    <p className="font-semibold text-slate-700">
+                                        No reviews yet
+                                    </p>
+                                    <p className="text-sm text-slate-400 mt-1">
+                                        Be the first to share your experience.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="divide-y divide-slate-100">
+                                    {reviews.map((review) => (
+                                        <div
+                                            key={review._id}
+                                            className="py-5 first:pt-0 last:pb-0"
+                                        >
+                                            <div className="flex items-start justify-between gap-3">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-10 h-10 rounded-full bg-[#e5f7f2] text-[#078f8b] flex items-center justify-center font-bold">
+                                                        {(review.userId?.name || "A").charAt(0).toUpperCase()}
+                                                    </div>
+
+                                                    <div>
+                                                        <p className="font-semibold text-slate-800">
+                                                            {review.userId?.name || "Anonymous"}
+                                                        </p>
+                                                        <p className="text-xs text-slate-400">
+                                                            Customer
+                                                        </p>
+                                                    </div>
+                                                </div>
+
+                                                <span className="bg-amber-50 text-amber-600 px-3 py-1 rounded-lg text-sm font-bold">
+                                                    ★ {review.rating}/5
+                                                </span>
+                                            </div>
+
+                                            {review.comment && (
+                                                <p className="text-sm text-slate-600 leading-6 mt-3 pl-[52px]">
+                                                    {review.comment}
+                                                </p>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
                     </div>
-                ))}
 
+                    {/* Right booking section */}
+                    <div className="lg:col-span-1">
+                        <div className="bg-white border border-[#dceee8] rounded-3xl p-6 sm:p-7 shadow-sm lg:sticky lg:top-8">
+
+                            <div className="mb-6">
+                                <span className="text-xs font-bold tracking-widest text-[#078f8b] uppercase">
+                                    Get started
+                                </span>
+                                <h2 className="text-2xl font-bold text-slate-900 mt-2">
+                                    Book this worker
+                                </h2>
+                                <p className="text-sm text-slate-500 mt-2 leading-6">
+                                    Choose your preferred date and estimated work duration.
+                                </p>
+                            </div>
+
+                            <div className="bg-[#effaf7] rounded-2xl p-4 mb-6">
+                                <p className="text-xs text-slate-500 font-medium">
+                                    Estimated hourly rate
+                                </p>
+                                <p className="text-2xl font-bold text-[#078f8b] mt-1">
+                                    ₹{labour.hourlyRate}
+                                    <span className="text-sm font-medium text-slate-500"> / hour</span>
+                                </p>
+                            </div>
+
+                            <form
+                                onSubmit={handlebooking}
+                                className="space-y-5"
+                            >
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                                        Preferred date and time
+                                    </label>
+
+                                    <input
+                                        type="datetime-local"
+                                        value={scheduledAt.includes("Z")
+                                            ? scheduledAt.slice(0, 16)
+                                            : scheduledAt}
+                                        onChange={(e) => setscheduledAt(e.target.value)}
+                                        min={(() => {
+                                            const now = new Date();
+                                            now.setMinutes(
+                                                now.getMinutes() - now.getTimezoneOffset()
+                                            );
+                                            return now.toISOString().slice(0, 16);
+                                        })()}
+                                        required
+                                        className="w-full border border-slate-200 bg-white rounded-xl px-4 py-3 text-sm text-slate-800 outline-none focus:border-[#078f8b] focus:ring-4 focus:ring-[#078f8b]/10 transition"
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-700 mb-2">
+                                        Estimated duration
+                                    </label>
+
+                                    <select
+                                        value={durationHours}
+                                        onChange={(e) => setdurationHours(e.target.value)}
+                                        className="w-full border border-slate-200 bg-white rounded-xl px-4 py-3 text-sm text-slate-800 outline-none focus:border-[#078f8b] focus:ring-4 focus:ring-[#078f8b]/10 transition"
+                                    >
+                                        {[1, 2, 3, 4, 5, 6, 7, 8].map((hour) => (
+                                            <option key={hour} value={hour}>
+                                                {hour} {hour === 1 ? "Hour" : "Hours"}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+
+                                <div className="border-t border-slate-100 pt-5">
+                                    <div className="flex items-center justify-between mb-4">
+                                        <span className="text-sm text-slate-500">
+                                            Estimated total
+                                        </span>
+                                        <span className="text-xl font-bold text-slate-900">
+                                            ₹{Number(labour.hourlyRate || 0) * Number(durationHours)}
+                                        </span>
+                                    </div>
+
+                                    <p className="text-xs text-slate-400 mb-4">
+                                        Final charges may vary depending on the actual work.
+                                    </p>
+
+                                    <button
+                                        type="submit"
+                                        disabled={bookingloading || !labour.availability}
+                                        className="w-full bg-[#078f8b] hover:bg-[#067a77] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3.5 rounded-xl transition-all shadow-md shadow-[#078f8b]/20 hover:shadow-lg"
+                                    >
+                                        {bookingloading
+                                            ? "Requesting booking..."
+                                            : !labour.availability
+                                                ? "Currently unavailable"
+                                                : "Request booking →"}
+                                    </button>
+                                </div>
+                            </form>
+
+                            {bookingmsg && (
+                                <div className={`mt-5 p-4 rounded-xl text-sm font-medium ${
+                                    bookingmsg === "Booking requested successfully!"
+                                        ? "bg-green-50 text-green-700 border border-green-100"
+                                        : "bg-amber-50 text-amber-700 border border-amber-100"
+                                }`}>
+                                    {bookingmsg}
+                                </div>
+                            )}
+
+                            <div className="flex items-center justify-center gap-2 mt-6 text-xs text-slate-400">
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
+                                </svg>
+                                Safe and secure booking
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
             </div>
-
         </div>
     );
 }
